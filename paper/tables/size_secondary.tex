@@ -1,0 +1,40 @@
+\begin{tabular}{llrrrrr}
+\toprule
+ &  & 0.6B & \multicolumn{2}{c}{1.7B} & \multicolumn{2}{c}{4B} \\
+\cmidrule(lr){3-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Algorithm & Schedule & Meas. & Pred. & Meas. & Pred. & Meas. \\
+\midrule
+\multicolumn{7}{l}{\emph{(a) Request idle $I_{\mathrm{req}}$ (\%)}} \\
+GRPO & Sync & $51.2 \pm 1.6$ & 51.2 & 53.6 & -- & 55.8 \\
+GRPO & Tail & $44.1 \pm 0.2$ & 43.5 & 43.7 & -- & 43.4 \\
+GRPO & Sorted & $30.7 \pm 0.8$ & 43.8 & 32.0 & -- & 33.6 \\
+PPO & Sync & $50.1 \pm 2.0$ & 51.7 & 53.5 & -- & 55.5 \\
+PPO & Tail & $43.6 \pm 1.0$ & 44.2 & 44.4 & -- & 43.0 \\
+PPO & Sorted & $30.5 \pm 1.4$ & 44.1 & 32.3 & -- & 33.7 \\
+DAPO & Sync & $47.3 \pm 1.0$ & 52.4 & 51.8 & -- & 53.8 \\
+DAPO & Tail & $43.5 \pm 0.1$ & 43.9 & 43.8 & -- & 42.2 \\
+DAPO & Sorted & $33.9 \pm 0.8$ & 45.3 & 37.7 & -- & 41.4 \\
+\midrule
+\multicolumn{7}{l}{\emph{(b) Training allocator peak (GiB; primary memory forecast)}} \\
+GRPO & Sync & $11.6 \pm 0.0$ & 32.0 & 32.1 & 34.3 & 34.6 \\
+GRPO & Tail & $11.6 \pm 0.0$ & 32.0 & 32.1 & -- & 34.6 \\
+GRPO & Sorted & $11.6 \pm 0.0$ & 32.0 & 32.1 & -- & 34.6 \\
+PPO & Sync & $11.6 \pm 0.0$ & 32.0 & 32.1 & -- & 34.9 \\
+PPO & Tail & $11.6 \pm 0.0$ & 32.0 & 32.1 & -- & 34.9 \\
+PPO & Sorted & $11.6 \pm 0.0$ & 32.0 & 32.1 & -- & 34.9 \\
+DAPO & Sync & $11.6 \pm 0.0$ & 32.0 & 32.1 & 34.3 & 34.6 \\
+DAPO & Tail & $11.6 \pm 0.0$ & 32.0 & 32.1 & -- & 34.6 \\
+DAPO & Sorted & $11.6 \pm 0.0$ & 32.0 & 32.1 & -- & 34.6 \\
+\midrule
+\multicolumn{7}{l}{\emph{(c) Device memory peak (GiB)}} \\
+GRPO & Sync & $34.7 \pm 0.1$ & 35.9 & 35.3 & 38.3 & 38.2 \\
+GRPO & Tail & $34.8 \pm 0.1$ & 35.9 & 35.3 & -- & 38.3 \\
+GRPO & Sorted & $34.9 \pm 0.1$ & 35.9 & 35.6 & -- & 38.3 \\
+PPO & Sync & $35.6 \pm 0.7$ & 35.9 & 35.4 & -- & 38.8 \\
+PPO & Tail & $34.8 \pm 0.1$ & 35.9 & 35.4 & -- & 38.8 \\
+PPO & Sorted & $34.9 \pm 0.1$ & 35.9 & 35.4 & -- & 38.8 \\
+DAPO & Sync & $35.4 \pm 1.1$ & 35.9 & 35.8 & 38.3 & 38.2 \\
+DAPO & Tail & $34.8 \pm 0.1$ & 35.9 & 35.3 & -- & 38.3 \\
+DAPO & Sorted & $34.7 \pm 0.1$ & 35.9 & 35.3 & -- & 38.3 \\
+\bottomrule
+\end{tabular}

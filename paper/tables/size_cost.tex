@@ -1,0 +1,26 @@
+\begin{tabular}{llrrrrrrr}
+\toprule
+ &  & 0.6B & \multicolumn{3}{c}{1.7B} & \multicolumn{3}{c}{4B} \\
+\cmidrule(lr){3-3}\cmidrule(lr){4-6}\cmidrule(lr){7-9}
+Algorithm & Schedule & Meas. & Pred. & Linear & Meas. & Pred. & Linear & Meas. \\
+\midrule
+\multicolumn{9}{l}{\emph{(a) Seconds per update, default workload (first-50 window)}} \\
+GRPO & Sync & $168.1 \pm 4.3$ & 471.9 & 485.2 & 205.5 & 270.7 & 141.0 & 265.6 \\
+GRPO & Tail & $195.8 \pm 7.0$ & 556.5 & 565.2 & 211.7 & 279.1 & -- & 269.0 \\
+GRPO & Sorted & $202.6 \pm 1.0$ & 574.0 & 584.7 & 226.8 & 296.9 & -- & 294.8 \\
+PPO & Sync & $237.0 \pm 5.5$ & 668.0 & 684.1 & 327.6 & 420.2 & -- & 413.7 \\
+PPO & Tail & $236.9 \pm 6.4$ & 668.7 & 683.8 & 293.4 & 422.1 & -- & 390.7 \\
+PPO & Sorted & $251.8 \pm 7.6$ & 726.1 & 726.9 & 333.4 & 442.3 & -- & 437.1 \\
+DAPO & Sync & $214.1 \pm 2.7$ & 596.0 & 618.0 & 303.6 & 425.9 & 243.4 & 426.5 \\
+DAPO & Tail & $279.7 \pm 6.3$ & 783.0 & 807.5 & 338.9 & 473.1 & -- & 482.1 \\
+DAPO & Sorted & $233.0 \pm 3.6$ & 658.1 & 672.5 & 289.8 & 416.5 & -- & 418.5 \\
+\midrule
+\multicolumn{9}{l}{\emph{(b) Matched speedup $t_{\mathrm{Sync}}/t_{\mathrm{schedule}}$, default workload}} \\
+GRPO & Tail & $0.860 \pm 0.050$ & 0.848 & 0.858 & 0.970 & 0.970 & -- & 0.988 \\
+GRPO & Sorted & $0.830 \pm 0.022$ & 0.822 & 0.830 & 0.906 & 0.912 & -- & 0.901 \\
+PPO & Tail & $1.001 \pm 0.050$ & 0.999 & 1.000 & 1.117 & 0.996 & -- & 1.059 \\
+PPO & Sorted & $0.941 \pm 0.020$ & 0.920 & 0.941 & 0.982 & 0.950 & -- & 0.947 \\
+DAPO & Tail & $0.766 \pm 0.022$ & 0.761 & 0.765 & 0.896 & 0.900 & -- & 0.885 \\
+DAPO & Sorted & $0.919 \pm 0.004$ & 0.906 & 0.919 & 1.047 & 1.022 & -- & 1.019 \\
+\bottomrule
+\end{tabular}

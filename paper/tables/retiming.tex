@@ -1,0 +1,29 @@
+{\footnotesize
+\begin{longtable}{llrrrrrrrr}
+\caption{All 21 same-seed re-timing pairs (0.6B, updates 1--50, same selection rules). Change columns are rerun/original $-1$ in percent: attempted response tokens, measured time $t$, time $\hat t$ predicted by the fitted functions from each run\textquotesingle s own work, and the work-normalized ratio $t/\hat t$. Concurrency is the mean number of our jobs on the node. *Original carries a foreign-process flag.}\label{tab:retiming}\\
+\toprule & & \multicolumn{2}{c}{Seconds/update} & \multicolumn{4}{c}{Change (\%)} & \multicolumn{2}{c}{Concurrency} \\ \cmidrule(lr){3-4}\cmidrule(lr){5-8}\cmidrule(lr){9-10}
+Configuration & Rerun & Orig. & Rerun & Tokens & Time & Predicted & Normalized & Orig. & Rerun \\ \midrule\endfirsthead
+\toprule Configuration & Rerun & Orig. & Rerun & Tokens & Time & Predicted & Normalized & Orig. & Rerun \\ \midrule\endhead
+\bottomrule\endfoot
+GRPO Sync L=4K & rerun1 & 239.4 & 276.3 & +12.6 & +15.4 & +12.9 & +2.3 & 6.7 & 7.9 \\
+GRPO Sync n=4 & rerun1 & 89.0 & 92.7 & +2.3 & +4.1 & +2.2 & +1.9 & 5.5 & 8.0 \\
+GRPO Sync P=256 & rerun1 & 347.9 & 334.0 & \textminus{}3.8 & \textminus{}4.0 & \textminus{}3.8 & \textminus{}0.2 & 6.0 & 4.4 \\
+GRPO Sync s1 & rerun1 & 163.1 & 166.7 & \textminus{}0.7 & +2.2 & \textminus{}0.7 & +2.9 & 1.9 & 7.9 \\
+GRPO Tail s2 & rerun1 & 188.0 & 184.1 & \textminus{}1.2 & \textminus{}2.1 & \textminus{}0.6 & \textminus{}1.4 & 5.0 & 4.6 \\
+GRPO Sorted s2 & rerun1 & 201.6 & 192.8 & \textminus{}5.4 & \textminus{}4.4 & \textminus{}4.3 & \textminus{}0.1 & 2.0 & 4.4 \\
+PPO Sync L=4K & rerun1 & 281.2 & 274.3 & \textminus{}4.7 & \textminus{}2.5 & \textminus{}4.7 & +2.3 & 4.2 & 7.9 \\
+PPO Sync n=4* & rerun1 & 136.8 & 122.7 & \textminus{}4.8 & \textminus{}10.3 & \textminus{}4.7 & \textminus{}6.0 & 6.9 & 8.0 \\
+PPO Sync P=256 & rerun1 & 452.6 & 450.7 & +0.2 & \textminus{}0.4 & +0.2 & \textminus{}0.6 & 6.0 & 3.4 \\
+PPO Sync s1 & rerun1 & 243.0 & 224.0 & \textminus{}8.8 & \textminus{}7.8 & \textminus{}8.5 & +0.8 & 3.0 & 7.3 \\
+PPO Sync s1 & rerun2 & 243.0 & 216.5 & \textminus{}10.0 & \textminus{}10.9 & \textminus{}9.7 & \textminus{}1.4 & 3.0 & 4.7 \\
+PPO Tail s2 & rerun1 & 236.5 & 249.9 & +3.0 & +5.7 & +2.7 & +2.9 & 6.0 & 7.9 \\
+PPO Sorted s2 & rerun1 & 244.6 & 260.3 & +3.8 & +6.4 & +5.7 & +0.7 & 5.4 & 7.7 \\
+DAPO Sync L=4K & rerun1 & 283.8 & 294.6 & +0.1 & +3.8 & +1.0 & +2.8 & 2.0 & 7.1 \\
+DAPO Sync n=4 & rerun1 & 135.4 & 134.1 & \textminus{}2.5 & \textminus{}0.9 & \textminus{}3.1 & +2.2 & 7.0 & 8.0 \\
+DAPO Sync P=256 & rerun1 & 423.0 & 409.3 & \textminus{}4.3 & \textminus{}3.3 & \textminus{}2.8 & \textminus{}0.5 & 3.5 & 3.1 \\
+DAPO Sync P=64 & rerun1 & 109.0 & 110.1 & \textminus{}1.3 & +1.0 & \textminus{}1.0 & +2.1 & 4.9 & 7.9 \\
+DAPO Sync s1 & rerun1 & 213.2 & 218.4 & +1.0 & +2.5 & +0.7 & +1.7 & 8.0 & 7.9 \\
+DAPO Tail s2 & rerun1 & 276.1 & 290.0 & +5.7 & +5.1 & +4.9 & +0.1 & 2.0 & 5.7 \\
+DAPO Tail s3 & rerun1 & 276.1 & 297.8 & +7.1 & +7.8 & +5.9 & +1.9 & 5.2 & 7.3 \\
+DAPO Sorted s3 & rerun1 & 229.5 & 239.7 & +6.7 & +4.5 & +2.6 & +1.8 & 6.0 & 7.9 \\
+\end{longtable}}

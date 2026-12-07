@@ -1,0 +1,47 @@
+figure,panel,series,size,algo,scheduler,variant,x_name,x,y_name,y,y_sd,ratio,forecast
+teaser,a,GRPO Sync,0.6b,grpo,sync,default,size,0.6b,sec_per_step,168.076,4.3373,,
+teaser,a,GRPO Sync,1.7b,grpo,sync,default,size,1.7b,sec_per_step,205.476,3.64602,,
+teaser,a,GRPO Sync,4b,grpo,sync,default,size,4b,sec_per_step,265.591,6.64184,,
+teaser,a,PPO Sync,0.6b,ppo,sync,default,size,0.6b,sec_per_step,236.988,5.48285,,
+teaser,a,PPO Sync,1.7b,ppo,sync,default,size,1.7b,sec_per_step,327.635,28.7232,,
+teaser,a,PPO Sync,4b,ppo,sync,default,size,4b,sec_per_step,413.712,6.02254,,
+teaser,a,DAPO Sync,0.6b,dapo,sync,default,size,0.6b,sec_per_step,214.081,2.73511,,
+teaser,a,DAPO Sync,1.7b,dapo,sync,default,size,1.7b,sec_per_step,303.621,15.3962,,
+teaser,a,DAPO Sync,4b,dapo,sync,default,size,4b,sec_per_step,426.487,3.04171,,
+teaser,a,annotation,1.7b/0.6b,,,,N_total ratio,2.8866516742745327,median sec_per_step ratio over 63 configurations,1.23398,,,
+teaser,b,GRPO Sync,0.6b,grpo,sync,default,req_idle_pct,51.2095,sec_per_step,168.076,4.3373,,
+teaser,b,GRPO Sorted,0.6b,grpo,sorted,default,req_idle_pct,30.681966666666664,sec_per_step,202.564,1.02611,,
+teaser,b,PPO Sync,0.6b,ppo,sync,default,req_idle_pct,50.085833333333326,sec_per_step,236.988,5.48285,,
+teaser,b,PPO Sorted,0.6b,ppo,sorted,default,req_idle_pct,30.514233333333333,sec_per_step,251.829,7.64595,,
+teaser,b,DAPO Sync,0.6b,dapo,sync,default,req_idle_pct,47.2632,sec_per_step,214.081,2.73511,,
+teaser,b,DAPO Sorted,0.6b,dapo,sorted,default,req_idle_pct,33.897466666666666,sec_per_step,232.958,3.56364,,
+teaser,b,GRPO Sync,1.7b,grpo,sync,default,req_idle_pct,53.61116666666666,sec_per_step,205.476,3.64602,,
+teaser,b,GRPO Sorted,1.7b,grpo,sorted,default,req_idle_pct,31.955566666666662,sec_per_step,226.778,3.48535,,
+teaser,b,PPO Sync,1.7b,ppo,sync,default,req_idle_pct,53.51656666666668,sec_per_step,327.635,28.7232,,
+teaser,b,PPO Sorted,1.7b,ppo,sorted,default,req_idle_pct,32.3434,sec_per_step,333.432,5.03584,,
+teaser,b,DAPO Sync,1.7b,dapo,sync,default,req_idle_pct,51.76349999999999,sec_per_step,303.621,15.3962,,
+teaser,b,DAPO Sorted,1.7b,dapo,sorted,default,req_idle_pct,37.6612,sec_per_step,289.811,3.57638,,
+teaser,b,GRPO Sync,4b,grpo,sync,default,req_idle_pct,55.76256666666667,sec_per_step,265.591,6.64184,,
+teaser,b,GRPO Sorted,4b,grpo,sorted,default,req_idle_pct,33.6447,sec_per_step,294.785,6.83584,,
+teaser,b,PPO Sync,4b,ppo,sync,default,req_idle_pct,55.54286666666667,sec_per_step,413.712,6.02254,,
+teaser,b,PPO Sorted,4b,ppo,sorted,default,req_idle_pct,33.7116,sec_per_step,437.054,7.06288,,
+teaser,b,DAPO Sync,4b,dapo,sync,default,req_idle_pct,53.8052,sec_per_step,426.487,3.04171,,
+teaser,b,DAPO Sorted,4b,dapo,sorted,default,req_idle_pct,41.428466666666665,sec_per_step,418.457,5.82798,,
+teaser,c,DAPO Sorted,1.7b,dapo,sorted,default,meas_sec,289.811,pred_sec,658.103,,2.2708,frozen before the first 1.7B run
+teaser,c,DAPO Sync,1.7b,dapo,sync,default,meas_sec,303.62100000000004,pred_sec,596.046,,1.96312,frozen before the first 1.7B run
+teaser,c,DAPO Tail,1.7b,dapo,tail,default,meas_sec,338.896,pred_sec,783.046,,2.31058,frozen before the first 1.7B run
+teaser,c,GRPO Sorted,1.7b,grpo,sorted,default,meas_sec,226.77766666666665,pred_sec,574.037,,2.53128,frozen before the first 1.7B run
+teaser,c,GRPO Sync,1.7b,grpo,sync,default,meas_sec,205.476,pred_sec,471.923,,2.29673,frozen before the first 1.7B run
+teaser,c,GRPO Tail,1.7b,grpo,tail,default,meas_sec,211.74233333333333,pred_sec,556.498,,2.62818,frozen before the first 1.7B run
+teaser,c,PPO Sorted,1.7b,ppo,sorted,default,meas_sec,333.43233333333336,pred_sec,726.071,,2.17757,frozen before the first 1.7B run
+teaser,c,PPO Sync,1.7b,ppo,sync,default,meas_sec,327.63466666666665,pred_sec,668.031,,2.03895,frozen before the first 1.7B run
+teaser,c,PPO Tail,1.7b,ppo,tail,default,meas_sec,293.3823333333333,pred_sec,668.692,,2.27925,frozen before the first 1.7B run
+teaser,c,GRPO Sync,4b,grpo,sync,default,meas_sec,265.59099999999995,pred_sec,270.72,,1.01931,fit on 0.6B+1.7B
+teaser,c,GRPO Tail,4b,grpo,tail,default,meas_sec,268.96599999999995,pred_sec,279.07,,1.03757,fit on 0.6B+1.7B
+teaser,c,GRPO Sorted,4b,grpo,sorted,default,meas_sec,294.785,pred_sec,296.88,,1.00711,fit on 0.6B+1.7B
+teaser,c,PPO Sync,4b,ppo,sync,default,meas_sec,413.71233333333333,pred_sec,420.23,,1.01575,fit on 0.6B+1.7B
+teaser,c,PPO Tail,4b,ppo,tail,default,meas_sec,390.73133333333334,pred_sec,422.11,,1.08031,fit on 0.6B+1.7B
+teaser,c,PPO Sorted,4b,ppo,sorted,default,meas_sec,437.05400000000003,pred_sec,442.33,,1.01207,fit on 0.6B+1.7B
+teaser,c,DAPO Sync,4b,dapo,sync,default,meas_sec,426.4873333333333,pred_sec,425.91,,0.998646,fit on 0.6B+1.7B
+teaser,c,DAPO Tail,4b,dapo,tail,default,meas_sec,482.1426666666666,pred_sec,473.12,,0.981286,fit on 0.6B+1.7B
+teaser,c,DAPO Sorted,4b,dapo,sorted,default,meas_sec,418.45700000000005,pred_sec,416.54,,0.995419,fit on 0.6B+1.7B

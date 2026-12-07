@@ -1,0 +1,15 @@
+\begin{tabular}{llrrrr}
+\toprule
+Algorithm & Schedule & Seconds/update & Speedup & Request idle (\%) & Discarded (\%) \\
+\midrule
+GRPO & Sync & $168.1 \pm 4.3$ & $1.000 \pm 0.000$ & $51.2 \pm 1.6$ & $0.0 \pm 0.0$ \\
+GRPO & Tail & $195.8 \pm 7.0$ & $0.860 \pm 0.050$ & $44.1 \pm 0.2$ & $33.7 \pm 0.5$ \\
+GRPO & Sorted & $202.6 \pm 1.0$ & $0.830 \pm 0.022$ & $30.7 \pm 0.8$ & $27.7 \pm 1.4$ \\
+PPO & Sync & $237.0 \pm 5.5$ & $1.000 \pm 0.000$ & $50.1 \pm 2.0$ & $0.0 \pm 0.0$ \\
+PPO & Tail & $236.9 \pm 6.4$ & $1.001 \pm 0.050$ & $43.6 \pm 1.0$ & $32.9 \pm 0.5$ \\
+PPO & Sorted & $251.8 \pm 7.6$ & $0.941 \pm 0.020$ & $30.5 \pm 1.4$ & $28.5 \pm 0.9$ \\
+DAPO & Sync & $214.1 \pm 2.7$ & $1.000 \pm 0.000$ & $47.3 \pm 1.0$ & $58.3 \pm 0.7$ \\
+DAPO & Tail & $279.7 \pm 6.3$ & $0.766 \pm 0.022$ & $43.5 \pm 0.1$ & $72.0 \pm 0.5$ \\
+DAPO & Sorted & $233.0 \pm 3.6$ & $0.919 \pm 0.004$ & $33.9 \pm 0.8$ & $62.6 \pm 0.6$ \\
+\bottomrule
+\end{tabular}

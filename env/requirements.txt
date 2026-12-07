@@ -1,0 +1,22 @@
+# Top-level pins for the scaling-rl environment (GRPO / PPO / DAPO; Python 3.12, NVIDIA driver >= 580 / CUDA 13.0).
+# These are the packages chosen by hand; env/requirements-lock.txt has the full resolved set (use that to reproduce).
+# env/install_env.sh installs env/requirements-lock.txt, not this file (by hand: torch first, then the two special
+# wheels, then verl's extras).
+
+# --- core stack: the combination verl 0.9.1 was tested with ---
+torch==2.11.0                 # PyPI default build is CUDA 13.0 (pulls cuda-toolkit==13.0.2)
+torchvision==0.26.0
+torchaudio==2.11.0
+vllm==0.24.0                  # pinned by verl 0.9.1's [vllm] extra
+transformers==5.9.0           # pinned by verl 0.9.1's [vllm] extra
+
+# --- flash-attn: MUST be the torch-2.11 build (the wheelhouse index serves a torch-2.13 build with the same name) ---
+flash-attn @ https://github.com/verl-project/verl-wheelhouse/releases/download/flash-attention-v2.8.3-py3.12-torch2.11.0/flash_attn-2.8.3-cp312-cp312-linux_x86_64.whl#sha256=578253f946f93be01b31c89f02d6ab8d7d9d52c3d6130e9fef4ade1d8b750b4c
+
+# --- FlashInfer prebuilt kernels: vLLM's top-k/top-p sampler needs them when there is no nvcc / /usr/local/cuda ---
+flashinfer-python==0.6.12     # pinned by vLLM 0.24
+flashinfer-cubin==0.6.12
+flashinfer-jit-cache @ https://github.com/flashinfer-ai/flashinfer/releases/download/v0.6.12/flashinfer_jit_cache-0.6.12%2Bcu130-cp39-abi3-manylinux_2_28_x86_64.whl#sha256=c7800a4d43bf53f0e11df627f249c13fc1e28b4a39e6ca2f237a01969ba16292
+
+# --- verl and its training/inference extras (verl itself is installed editable from this repo's verl/ by env/setup_verl_source.sh) ---
+verl[vllm,fsdp,math]==0.9.1

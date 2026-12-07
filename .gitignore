@@ -1,0 +1,21 @@
+# Code, environment and paper reproducibility files only. Run outputs, models and data are created locally.
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+/verl/*.egg-info/
+/verl/outputs/
+wandb/
+# data / model formats never belong here
+*.parquet
+*.safetensors
+*.pt
+*.bin
+*.npy
+# data, models and run outputs (directories or symlinks to a larger disk; see README)
+/data
+/models
+/outputs
+# analysis outputs of scripts/summarize_runs.py and scripts/cost_model.py
+/results
+# PNG previews written next to each figure PDF by the paper scripts
+paper/figures/*.png

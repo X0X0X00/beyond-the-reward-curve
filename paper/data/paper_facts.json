@@ -1,0 +1,247 @@
+{
+  "formal_runs": 81,
+  "updates": 5400,
+  "fitting_steps": 3864,
+  "total_gpu_h": 418.4318,
+  "failed_attempts": 20,
+  "failed_gpu_h": 28.262,
+  "foreign_process_flag_runs": [
+    "0.6b-grpo-sorted-s3",
+    "0.6b-ppo-sync-n4",
+    "0.6b-dapo-sorted-p64",
+    "0.6b-dapo-tail-p64"
+  ],
+  "core_gpu_h_failed_gt1": {
+    "0.6b-grpo-sync-s3": 4.9549,
+    "0.6b-ppo-sorted-s1": 1.5374,
+    "0.6b-ppo-sync-s3": 1.4742,
+    "0.6b-dapo-sync-s2": 4.9855,
+    "0.6b-dapo-tail-s2": 2.4868
+  },
+  "core_gpu_h_math500_gt1": {
+    "0.6b-grpo-sorted-s3": 5.3082
+  },
+  "math500_wall_s_other_core_range": [
+    55.7387,
+    102.13
+  ],
+  "loo_mape_pct": 3.4528624374264716,
+  "loo_max_pct": 14.189185034781241,
+  "scheduler_speedup_range": [
+    0.6997984391958241,
+    1.1242009957769854
+  ],
+  "insample_residual_s": {
+    "mean": 1.3318112701925902,
+    "mae": 6.835629695317508,
+    "rmse": 10.894336882389037
+  },
+  "insample_rel_residual_pct": {
+    "min": -5.465943103063853,
+    "max": 14.925001291641582,
+    "mean": 0.49174261314788964,
+    "mean_abs": 2.932101487081434,
+    "rms": 4.475488409718967
+  },
+  "effective_tflops": {
+    "gen": [
+      13.360290128169405,
+      14.985715029708848
+    ],
+    "train": [
+      53.19506523528036,
+      59.144398613390145
+    ]
+  },
+  "other_s_at_06b": [
+    2.452991666666665,
+    2.9357416666666665
+  ],
+  "ols_intercept_s": [
+    -12.87668526376632,
+    9.550567935920554
+  ],
+  "retiming_pairs": 21,
+  "retiming_originals": 20,
+  "retiming_pct": {
+    "d_att_resp": {
+      "min": -9.97438865615301,
+      "max": 12.594288092389316,
+      "mean": -0.24608975081041343,
+      "mean_abs": 4.2927567803577,
+      "rms": 5.392823523554155
+    },
+    "d_time": {
+      "min": -10.896947899906584,
+      "max": 15.404442327856671,
+      "mean": 0.5664134212326318,
+      "mean_abs": 5.002132406492378,
+      "rms": 6.192727603213803
+    },
+    "d_work_pred": {
+      "min": -9.664976278993965,
+      "max": 12.85016261408678,
+      "mean": -0.24142714168421822,
+      "mean_abs": 3.9390882590464873,
+      "rms": 5.06795059560691
+    },
+    "d_norm": {
+      "min": -5.9547765582612655,
+      "max": 2.924132942128699,
+      "mean": 0.7693336435531997,
+      "mean_abs": 1.7329701601666851,
+      "rms": 2.166714404178649
+    }
+  },
+  "val2k": {
+    "len1k": {
+      "own_cap_mean_pct": 53.355555555555554,
+      "2k_mean_pct": 54.955555555555556,
+      "shift_pts": [
+        -0.20000000000000018,
+        3.0000000000000027
+      ]
+    },
+    "len4k": {
+      "own_cap_mean_pct": 54.800000000000004,
+      "2k_mean_pct": 54.31111111111111,
+      "shift_pts": [
+        -2.399999999999991,
+        1.4000000000000012
+      ]
+    }
+  },
+  "systems_core_mean_pct": {
+    "gpu_idle_frac_step": [
+      8.04953,
+      17.314433333333334
+    ],
+    "gpu_idle_frac_gen": [
+      0.6374916666666667,
+      2.35667
+    ],
+    "gpu_idle_frac_train": [
+      22.97393333333333,
+      26.16773333333333
+    ],
+    "hfu_gen": [
+      4.47359,
+      5.08209
+    ],
+    "hfu_train": [
+      17.370033333333335,
+      19.334799999999998
+    ],
+    "hfu_step": [
+      8.623560000000001,
+      13.982700000000001
+    ],
+    "mfu_actor": [
+      18.707099999999997,
+      19.92516666666667
+    ],
+    "mfu_critic": [
+      22.51276666666667,
+      22.96653333333333
+    ]
+  },
+  "core_tokens": {
+    "grpo|sync": {
+      "resp_len": 753.4943333333334,
+      "att_k": 771.5783333333334,
+      "acc_k": 771.5783333333334,
+      "surplus_k": 0.0,
+      "fresh": 128.0,
+      "train_s_per_mtok": 107.73377374636779,
+      "long_rounds_per_run": null
+    },
+    "grpo|tail": {
+      "resp_len": 777.509,
+      "att_k": 1180.7266666666667,
+      "acc_k": 796.169,
+      "surplus_k": 0.0,
+      "fresh": 128.0,
+      "train_s_per_mtok": 109.03280198681671,
+      "long_rounds_per_run": 20.0
+    },
+    "grpo|sorted": {
+      "resp_len": 788.7676666666666,
+      "att_k": 1131.74,
+      "acc_k": 807.698,
+      "surplus_k": 0.0,
+      "fresh": 128.0,
+      "train_s_per_mtok": 108.05808170619143,
+      "long_rounds_per_run": 0.0
+    },
+    "ppo|sync": {
+      "resp_len": 702.2213333333334,
+      "att_k": 719.0743333333334,
+      "acc_k": 719.0743333333334,
+      "surplus_k": 0.0,
+      "fresh": 128.0,
+      "train_s_per_mtok": 204.35700433688376,
+      "long_rounds_per_run": null
+    },
+    "ppo|tail": {
+      "resp_len": 639.5723333333334,
+      "att_k": 974.3306666666666,
+      "acc_k": 654.9223333333334,
+      "surplus_k": 0.0,
+      "fresh": 128.0,
+      "train_s_per_mtok": 215.25304143536383,
+      "long_rounds_per_run": 20.0
+    },
+    "ppo|sorted": {
+      "resp_len": 665.5533333333333,
+      "att_k": 973.5776666666666,
+      "acc_k": 681.5263333333334,
+      "surplus_k": 0.0,
+      "fresh": 128.0,
+      "train_s_per_mtok": 203.305634493709,
+      "long_rounds_per_run": 0.0
+    },
+    "dapo|sync": {
+      "resp_len": 626.6643333333333,
+      "att_k": 1647.2666666666667,
+      "acc_k": 641.7046666666666,
+      "surplus_k": 166.74266666666665,
+      "fresh": 327.68,
+      "train_s_per_mtok": 112.5551280601404,
+      "long_rounds_per_run": null
+    },
+    "dapo|tail": {
+      "resp_len": 670.8436666666666,
+      "att_k": 2624.43,
+      "acc_k": 686.944,
+      "surplus_k": 166.40133333333335,
+      "fresh": 332.2666666666667,
+      "train_s_per_mtok": 112.68865201704362,
+      "long_rounds_per_run": 50.666666666666664
+    },
+    "dapo|sorted": {
+      "resp_len": 624.8836666666666,
+      "att_k": 1756.6066666666668,
+      "acc_k": 639.8806666666667,
+      "surplus_k": 0.0,
+      "fresh": 259.41333333333336,
+      "train_s_per_mtok": 113.79328084786034,
+      "long_rounds_per_run": 0.0
+    }
+  },
+  "max_gen_batch_equiv": {
+    "value": 4.0,
+    "runs": [
+      "0.6b-dapo-sync-n4",
+      "0.6b-dapo-tail-n4"
+    ],
+    "cap": 6
+  },
+  "gpu_h_val_ckpt_total": {
+    "val": 1.1844999999999999,
+    "ckpt": 0.4931
+  },
+  "gen_throughput_tok_s": [
+    10655.233333333334,
+    12109.766666666668
+  ]
+}

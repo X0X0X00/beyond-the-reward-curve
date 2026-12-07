@@ -1,0 +1,146 @@
+{
+  "created_at": "2026-10-18T11:52:09.746806+08:00",
+  "status": "DIAGNOSTIC_ONLY_NOT_FROZEN",
+  "loo": {
+    "single": {
+      "n": 54,
+      "mape": 0.035978121300414896,
+      "max_ape": 0.14189185034781246
+    },
+    "multi": {
+      "n": 9,
+      "mape": 0.025831642817363956,
+      "max_ape": 0.060858888034975994
+    },
+    "all": {
+      "n": 63,
+      "mape": 0.03452862437426476,
+      "max_ape": 0.14189185034781246
+    }
+  },
+  "load_error_diagnostics": {
+    "all": {
+      "n_runs": 81,
+      "mean_residual_s": 1.3318112701926017,
+      "mae_s": 6.835629695317506,
+      "rmse_s": 10.894336882389037
+    },
+    "grpo|sync": {
+      "n_runs": 9,
+      "mean_residual_s": 1.8522383170091925,
+      "mae_s": 7.044970239578199,
+      "rmse_s": 10.5896443933511
+    },
+    "coverage_ge_90pct": {
+      "n_runs": 32,
+      "mean_residual_s": 2.319364887784008,
+      "mae_s": 5.8005389012382125,
+      "rmse_s": 10.49660991359322
+    },
+    "coverage_lt_90pct": {
+      "n_runs": 49,
+      "mean_residual_s": 0.6868782954390303,
+      "mae_s": 7.511607356757045,
+      "rmse_s": 11.146419242880667
+    },
+    "grpo|tail": {
+      "n_runs": 9,
+      "mean_residual_s": 0.7723591750446211,
+      "mae_s": 8.787117121940925,
+      "rmse_s": 13.430458445323277
+    },
+    "grpo|sorted": {
+      "n_runs": 9,
+      "mean_residual_s": 1.0496522481158133,
+      "mae_s": 7.915727369966602,
+      "rmse_s": 11.967572220195045
+    },
+    "ppo|sync": {
+      "n_runs": 9,
+      "mean_residual_s": 2.058097925460817,
+      "mae_s": 5.0146901265081585,
+      "rmse_s": 7.350996210567222
+    },
+    "ppo|tail": {
+      "n_runs": 9,
+      "mean_residual_s": 0.34600704415049993,
+      "mae_s": 3.4217108840687,
+      "rmse_s": 4.099421682562141
+    },
+    "ppo|sorted": {
+      "n_runs": 9,
+      "mean_residual_s": 1.3567271230512006,
+      "mae_s": 6.9312867172911545,
+      "rmse_s": 9.154116466873116
+    },
+    "dapo|sync": {
+      "n_runs": 9,
+      "mean_residual_s": 1.886855893520544,
+      "mae_s": 6.669596463577779,
+      "rmse_s": 13.027165847181319
+    },
+    "dapo|tail": {
+      "n_runs": 9,
+      "mean_residual_s": 0.7392829932738008,
+      "mae_s": 5.77729569447175,
+      "rmse_s": 9.520627891075994
+    },
+    "dapo|sorted": {
+      "n_runs": 9,
+      "mean_residual_s": 1.9250807121069267,
+      "mae_s": 9.958272640454286,
+      "rmse_s": 14.746150702113884
+    }
+  },
+  "measurement_scripts": {
+    "fit_window.py": {
+      "path": "script/fit_window.py",
+      "sha256": "f2cc780de084fce36509e63d2e722cffced6bc38b601b5b3e871b6e234a8dc57"
+    },
+    "summarize_runs.py": {
+      "path": "script/summarize_runs.py",
+      "sha256": "a19fb75f1617588ad857a36e002aefb6b08c04986745e2b65e88e8478b47cba5"
+    },
+    "run_steps.py": {
+      "path": "script/run_steps.py",
+      "sha256": "17805265b26badddefba4c85a3e1e62cbd0829aeed0610aa3bac294ce70ca0e4"
+    },
+    "tail_bubble.py": {
+      "path": "script/tail_bubble.py",
+      "sha256": "8abc87f1f90d9480763094da89da3ef9500439430d3909297a3570b2f29baf65"
+    },
+    "paper_stats.py": {
+      "path": "script/paper_stats.py",
+      "sha256": "5d4fd417944dc308f439d7c4d58e0be0a3e226956137d05702c3c78767a56a34"
+    },
+    "idle_time.py": {
+      "path": "script/idle_time.py",
+      "sha256": "223555652e57b299b5e5d90afe09665cad4d675af4df0aca33962a306cb6d4d3"
+    },
+    "collect_q3.py": {
+      "path": "script/collect_q3.py",
+      "sha256": "4a2fcc49de959accb20fcadaf4c68d099bfb7b034624513e9471c3dea9be5bc7"
+    }
+  },
+  "prediction_scripts": {
+    "predict_q3.py": {
+      "path": "script/predict_q3.py",
+      "sha256": "32a42426e165a6dd2305702d076332bf11c2880a167a63964bad0fb6c4b1c1d2"
+    },
+    "q3_idle_sim.py": {
+      "path": "script/q3_idle_sim.py",
+      "sha256": "29328327ef69bbaeb8adfa1ce45053004d2150027fc537b49912c98efb883b83"
+    },
+    "q3_layout_calc.py": {
+      "path": "script/q3_layout_calc.py",
+      "sha256": "db91f81874ab8151b8d18508e77f77c1386bf6402f8d81d244b5cb7e13c7594e"
+    }
+  },
+  "error_equation": "t_phase = alpha_phase * W_phase + beta_phase + epsilon_load_and_other",
+  "limitations": [
+    "LOO is within 0.6B, not cross-size validation.",
+    "Null predictions are missing coverage, not zero cost.",
+    "No target-size measurements were performed by this script.",
+    "All targets must pass the existing freeze gate before execution."
+  ]
+}

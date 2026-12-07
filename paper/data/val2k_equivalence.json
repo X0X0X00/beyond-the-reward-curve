@@ -1,0 +1,14 @@
+{
+  "purpose": "Equivalence check: offline fixed-budget 2K greedy re-validation versus the online update-50 validation of the same checkpoint",
+  "run": "0.6b-grpo-sync-s1",
+  "checkpoint_update": 50,
+  "split": "fixed 500-problem MATH validation set",
+  "n": 500,
+  "decoding": {"temperature": 0.0, "max_tokens": 2048, "responses_per_problem": 1},
+  "offline_accuracy": 0.55,
+  "online_accuracy": 0.54,
+  "difference_points": 1.0,
+  "offline_mean_response_tokens": 707.352,
+  "offline_clipped_responses": 58,
+  "source": "eval_val2k_step50/summary.json of the run (offline vLLM evaluation, written 2026-10-18); online value from data/runs_06b.csv val_acc_step50"
+}

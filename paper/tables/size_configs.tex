@@ -1,0 +1,236 @@
+{\footnotesize\setlength{\tabcolsep}{2pt}
+\begin{longtable}{lllrrrrrrr}
+\caption{Seconds per update for all 63 configurations (first-50 window). Default cells are mean (SD) over three seeds; sweeps are single runs. Forecast cells come only from hash-verified forecast artifacts (1.7B: frozen before measurement; 4B: fitted on 0.6B and 1.7B); default measured cells need all three seeds. A dash means not forecast (4B Linear: GRPO and DAPO Sync only).}\label{tab:sizeconfigs}\\
+\toprule
+ &  &  & 0.6B & \multicolumn{3}{c}{1.7B} & \multicolumn{3}{c}{4B} \\
+\cmidrule(lr){4-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+Alg. & Schedule & Workload & Meas. & Pred. & Linear & Meas. & Pred. & Linear & Meas. \\
+\midrule\endfirsthead
+\toprule
+ &  &  & 0.6B & \multicolumn{3}{c}{1.7B} & \multicolumn{3}{c}{4B} \\
+\cmidrule(lr){4-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+Alg. & Schedule & Workload & Meas. & Pred. & Linear & Meas. & Pred. & Linear & Meas. \\
+\midrule\endhead
+\bottomrule\endfoot
+GRPO & Sync & Default & 168.1 (4.3) & 471.9 & 485.2 & 205.5 (3.6) & 270.7 & 141.0 & 265.6 (6.6) \\
+GRPO & Sync & L=1K & 150.8 & 379.4 & 435.2 & 183.6 & 260.9 & -- & 287.6 \\
+GRPO & Sync & L=4K & 239.4 & 577.6 & 691.0 & 238.0 & 274.2 & -- & 281.5 \\
+GRPO & Sync & n=4 & 89.0 & 247.8 & 256.9 & 123.8 & 181.2 & -- & 146.1 \\
+GRPO & Sync & n=16 & 347.7 & 962.4 & 1003.7 & 397.2 & 433.1 & -- & 505.5 \\
+GRPO & Sync & P=64 & 88.0 & 246.4 & 253.9 & 108.7 & 177.0 & -- & 145.3 \\
+GRPO & Sync & P=256 & 347.9 & 960.4 & 1004.2 & 396.4 & 440.0 & -- & 515.2 \\
+GRPO & Tail & Default & 195.8 (7.0) & 556.5 & 565.2 & 211.7 (2.4) & 279.1 & -- & 269.0 (1.4) \\
+GRPO & Tail & L=1K & 164.4 & 448.8 & 474.7 & 207.2 & 284.0 & -- & 295.8 \\
+GRPO & Tail & L=4K & 306.1 & 728.0 & 883.5 & 218.5 & 256.2 & -- & 258.8 \\
+GRPO & Tail & n=4 & 103.7 & 294.7 & 299.4 & 113.8 & 188.9 & -- & 138.5 \\
+GRPO & Tail & n=16 & 370.9 & 1035.4 & 1070.8 & 416.9 & 459.7 & -- & 503.7 \\
+GRPO & Tail & P=64 & 97.4 & 279.3 & 281.2 & 112.4 & 196.7 & -- & 138.1 \\
+GRPO & Tail & P=256 & 375.9 & 1022.2 & 1085.0 & 419.4 & 465.3 & -- & 508.8 \\
+GRPO & Sorted & Default & 202.6 (1.0) & 574.0 & 584.7 & 226.8 (3.5) & 296.9 & -- & 294.8 (6.8) \\
+GRPO & Sorted & L=1K & 170.3 & 458.1 & 491.6 & 214.7 & 292.3 & -- & 299.3 \\
+GRPO & Sorted & L=4K & 291.9 & 710.3 & 842.6 & 259.0 & 293.3 & -- & 289.0 \\
+GRPO & Sorted & n=4 & 108.3 & 311.1 & 312.7 & 118.3 & 207.4 & -- & 159.0 \\
+GRPO & Sorted & n=16 & 373.2 & 1052.4 & 1077.3 & 432.3 & 469.2 & -- & 535.4 \\
+GRPO & Sorted & P=64 & 109.0 & 313.0 & 314.6 & 124.3 & 209.3 & -- & 159.7 \\
+GRPO & Sorted & P=256 & 394.0 & 1084.6 & 1137.3 & 431.8 & 459.0 & -- & 532.9 \\
+PPO & Sync & Default & 237.0 (5.5) & 668.0 & 684.1 & 327.6 (28.7) & 420.2 & -- & 413.7 (6.0) \\
+PPO & Sync & L=1K & 206.8 & 539.9 & 597.0 & 281.4 & 418.4 & -- & 445.4 \\
+PPO & Sync & L=4K & 281.2 & 775.4 & 811.8 & 336.6 & 419.6 & -- & 403.7 \\
+PPO & Sync & n=4 & 136.8 & 363.3 & 395.0 & 161.5 & 262.7 & -- & 223.2 \\
+PPO & Sync & n=16 & 460.7 & 1305.4 & 1330.0 & 604.5 & 729.1 & -- & 783.2 \\
+PPO & Sync & P=64 & 116.5 & 328.9 & 336.2 & 157.1 & 271.1 & -- & 225.3 \\
+PPO & Sync & P=256 & 452.6 & 1306.0 & 1306.4 & 612.0 & 722.0 & -- & 801.8 \\
+PPO & Tail & Default & 236.9 (6.4) & 668.7 & 683.8 & 293.4 (0.8) & 422.1 & -- & 390.7 (3.3) \\
+PPO & Tail & L=1K & 215.0 & 607.4 & 620.7 & 288.4 & 414.5 & -- & 453.9 \\
+PPO & Tail & L=4K & 280.2 & 785.1 & 808.8 & 312.9 & 412.3 & -- & 382.5 \\
+PPO & Tail & n=4 & 121.7 & 349.6 & 351.3 & 157.3 & 275.0 & -- & 213.1 \\
+PPO & Tail & n=16 & 438.8 & 1261.5 & 1266.7 & 610.0 & 747.9 & -- & 793.4 \\
+PPO & Tail & P=64 & 132.0 & 362.2 & 381.0 & 156.5 & 265.8 & -- & 219.2 \\
+PPO & Tail & P=256 & 500.8 & 1407.0 & 1445.6 & 659.8 & 724.1 & -- & 759.3 \\
+PPO & Sorted & Default & 251.8 (7.6) & 726.1 & 726.9 & 333.4 (5.0) & 442.3 & -- & 437.1 (7.1) \\
+PPO & Sorted & L=1K & 228.2 & 636.6 & 658.7 & 307.6 & 431.1 & -- & 461.2 \\
+PPO & Sorted & L=4K & 335.1 & 887.3 & 967.2 & 338.3 & 411.3 & -- & 427.2 \\
+PPO & Sorted & n=4 & 139.3 & 398.5 & 402.2 & 171.9 & 291.1 & -- & 231.7 \\
+PPO & Sorted & n=16 & 505.5 & 1453.6 & 1459.2 & 627.2 & 732.1 & -- & 807.0 \\
+PPO & Sorted & P=64 & 143.9 & 401.7 & 415.3 & 178.5 & 296.6 & -- & 237.7 \\
+PPO & Sorted & P=256 & 513.3 & 1432.2 & 1481.7 & 643.0 & 749.2 & -- & 777.1 \\
+DAPO & Sync & Default & 214.1 (2.7) & 596.0 & 618.0 & 303.6 (15.4) & 425.9 & 243.4 & 426.5 (3.0) \\
+DAPO & Sync & L=1K & 175.2 & 488.8 & 505.8 & 254.8 & 394.8 & -- & 399.3 \\
+DAPO & Sync & L=4K & 283.8 & 678.9 & 819.2 & 336.2 & 416.5 & -- & 458.5 \\
+DAPO & Sync & n=4 & 135.4 & 371.7 & 390.9 & 183.5 & 292.4 & -- & 259.7 \\
+DAPO & Sync & n=16 & 380.8 & 1064.3 & 1099.2 & 502.6 & 639.9 & -- & 748.8 \\
+DAPO & Sync & P=64 & 109.0 & 299.8 & 314.5 & 154.4 & 263.8 & -- & 224.1 \\
+DAPO & Sync & P=256 & 423.0 & 1200.4 & 1221.1 & 607.8 & 765.8 & -- & 874.4 \\
+DAPO & Tail & Default & 279.7 (6.3) & 783.0 & 807.5 & 338.9 (11.1) & 473.1 & -- & 482.1 (1.8) \\
+DAPO & Tail & L=1K & 242.6 & 679.4 & 700.2 & 312.4 & 449.4 & -- & 439.0 \\
+DAPO & Tail & L=4K & 335.7 & 850.4 & 969.1 & 350.5 & 460.6 & -- & 482.8 \\
+DAPO & Tail & n=4 & 193.5 & 541.8 & 558.5 & 214.3 & 347.5 & -- & 281.1 \\
+DAPO & Tail & n=16 & 465.2 & 1279.8 & 1342.9 & 598.0 & 713.7 & -- & 839.4 \\
+DAPO & Tail & P=64 & 146.0 & 418.1 & 421.6 & 171.4 & 320.2 & -- & 239.5 \\
+DAPO & Tail & P=256 & 547.5 & 1513.5 & 1580.4 & 671.1 & 773.2 & -- & 977.7 \\
+DAPO & Sorted & Default & 233.0 (3.6) & 658.1 & 672.5 & 289.8 (3.6) & 416.5 & -- & 418.5 (5.8) \\
+DAPO & Sorted & L=1K & 234.3 & 610.3 & 676.4 & 286.0 & 401.8 & -- & 404.8 \\
+DAPO & Sorted & L=4K & 327.5 & 802.8 & 945.4 & 318.3 & 392.7 & -- & 432.4 \\
+DAPO & Sorted & n=4 & 133.9 & 391.9 & 386.5 & 179.7 & 305.2 & -- & 255.5 \\
+DAPO & Sorted & n=16 & 398.7 & 1122.8 & 1151.0 & 523.0 & 650.0 & -- & 735.2 \\
+DAPO & Sorted & P=64 & 130.3 & 368.8 & 376.1 & 150.2 & 271.6 & -- & 227.5 \\
+DAPO & Sorted & P=256 & 432.1 & 1242.0 & 1247.4 & 617.4 & 717.1 & -- & 820.7 \\
+\end{longtable}}
+
+{\footnotesize\setlength{\tabcolsep}{5pt}
+\begin{longtable}{lllrrrrr}
+\caption{Request idle (\%, Eq.~\ref{eq:idle}, first-50 window) for all 63 configurations: the primary idle forecast (Pred.; frozen at 1.7B; none at 4B) beside measurements. Default cells are mean (SD) over three seeds; sweeps are single runs. A dash means not forecast (4B).}\label{tab:sizeconfigs2}\\
+\toprule
+ &  &  & 0.6B & \multicolumn{2}{c}{1.7B} & \multicolumn{2}{c}{4B} \\
+\cmidrule(lr){4-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Alg. & Schedule & Workload & Meas. & Pred. & Meas. & Pred. & Meas. \\
+\midrule\endfirsthead
+\toprule
+ &  &  & 0.6B & \multicolumn{2}{c}{1.7B} & \multicolumn{2}{c}{4B} \\
+\cmidrule(lr){4-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Alg. & Schedule & Workload & Meas. & Pred. & Meas. & Pred. & Meas. \\
+\midrule\endhead
+\bottomrule\endfoot
+GRPO & Sync & Default & 51.2 (1.6) & 51.2 & 53.6 (0.4) & -- & 55.8 (0.3) \\
+GRPO & Sync & L=1K & 36.2 & 44.9 & 45.9 & -- & 44.5 \\
+GRPO & Sync & L=4K & 64.6 & 62.7 & 65.5 & -- & 68.5 \\
+GRPO & Sync & n=4 & 50.1 & 52.9 & 56.7 & -- & 59.8 \\
+GRPO & Sync & n=16 & 48.6 & 50.9 & 51.3 & -- & 52.7 \\
+GRPO & Sync & P=64 & 49.7 & 52.7 & 57.0 & -- & 60.0 \\
+GRPO & Sync & P=256 & 50.5 & 51.0 & 52.0 & -- & 53.0 \\
+GRPO & Tail & Default & 44.1 (0.2) & 43.5 & 43.7 (0.2) & -- & 43.4 (0.2) \\
+GRPO & Tail & L=1K & 39.1 & 40.6 & 40.7 & -- & 37.8 \\
+GRPO & Tail & L=4K & 50.0 & 47.9 & 49.3 & -- & 48.7 \\
+GRPO & Tail & n=4 & 42.0 & 43.0 & 43.6 & -- & 39.7 \\
+GRPO & Tail & n=16 & 43.4 & 43.6 & 43.2 & -- & 44.5 \\
+GRPO & Tail & P=64 & 42.2 & 43.0 & 43.0 & -- & 40.7 \\
+GRPO & Tail & P=256 & 43.1 & 43.7 & 43.0 & -- & 44.4 \\
+GRPO & Sorted & Default & 30.7 (0.8) & 43.8 & 32.0 (0.4) & -- & 33.6 (0.1) \\
+GRPO & Sorted & L=1K & 27.1 & 42.2 & 29.1 & -- & 28.0 \\
+GRPO & Sorted & L=4K & 36.4 & 47.1 & 38.8 & -- & 40.1 \\
+GRPO & Sorted & n=4 & 31.5 & 38.4 & 33.5 & -- & 33.2 \\
+GRPO & Sorted & n=16 & 29.8 & 46.5 & 30.4 & -- & 31.1 \\
+GRPO & Sorted & P=64 & 32.9 & 42.8 & 34.8 & -- & 35.7 \\
+GRPO & Sorted & P=256 & 28.8 & 44.4 & 30.1 & -- & 30.6 \\
+PPO & Sync & Default & 50.1 (2.0) & 51.7 & 53.5 (0.3) & -- & 55.5 (0.3) \\
+PPO & Sync & L=1K & 36.6 & 45.5 & 46.3 & -- & 44.2 \\
+PPO & Sync & L=4K & 65.0 & 62.0 & 65.7 & -- & 67.9 \\
+PPO & Sync & n=4 & 50.5 & 53.5 & 57.1 & -- & 60.6 \\
+PPO & Sync & n=16 & 46.8 & 51.1 & 51.5 & -- & 52.4 \\
+PPO & Sync & P=64 & 48.3 & 53.5 & 58.1 & -- & 60.9 \\
+PPO & Sync & P=256 & 47.9 & 50.8 & 51.5 & -- & 52.9 \\
+PPO & Tail & Default & 43.6 (1.0) & 44.2 & 44.4 (0.3) & -- & 43.0 (0.3) \\
+PPO & Tail & L=1K & 39.9 & 40.7 & 41.3 & -- & 38.0 \\
+PPO & Tail & L=4K & 49.6 & 49.2 & 48.9 & -- & 48.3 \\
+PPO & Tail & n=4 & 41.1 & 43.2 & 43.2 & -- & 39.9 \\
+PPO & Tail & n=16 & 42.7 & 44.0 & 43.0 & -- & 45.0 \\
+PPO & Tail & P=64 & 42.1 & 43.9 & 43.9 & -- & 40.1 \\
+PPO & Tail & P=256 & 42.9 & 43.8 & 43.5 & -- & 44.7 \\
+PPO & Sorted & Default & 30.5 (1.4) & 44.1 & 32.3 (0.3) & -- & 33.7 (0.3) \\
+PPO & Sorted & L=1K & 28.6 & 42.3 & 30.0 & -- & 28.4 \\
+PPO & Sorted & L=4K & 36.9 & 47.5 & 39.2 & -- & 40.8 \\
+PPO & Sorted & n=4 & 30.5 & 38.6 & 33.4 & -- & 32.1 \\
+PPO & Sorted & n=16 & 28.1 & 46.4 & 30.3 & -- & 32.0 \\
+PPO & Sorted & P=64 & 31.7 & 43.0 & 34.3 & -- & 35.5 \\
+PPO & Sorted & P=256 & 27.8 & 44.4 & 30.4 & -- & 31.8 \\
+DAPO & Sync & Default & 47.3 (1.0) & 52.4 & 51.8 (0.3) & -- & 53.8 (0.3) \\
+DAPO & Sync & L=1K & 36.2 & 45.8 & 42.8 & -- & 44.6 \\
+DAPO & Sync & L=4K & 64.4 & 64.1 & 62.5 & -- & 65.8 \\
+DAPO & Sync & n=4 & 48.7 & 53.8 & 55.6 & -- & 59.3 \\
+DAPO & Sync & n=16 & 45.4 & 51.2 & 51.3 & -- & 51.5 \\
+DAPO & Sync & P=64 & 47.2 & 53.4 & 56.3 & -- & 59.8 \\
+DAPO & Sync & P=256 & 47.2 & 51.3 & 50.0 & -- & 51.3 \\
+DAPO & Tail & Default & 43.5 (0.1) & 43.9 & 43.8 (0.1) & -- & 42.2 (0.1) \\
+DAPO & Tail & L=1K & 38.6 & 40.8 & 41.2 & -- & 38.0 \\
+DAPO & Tail & L=4K & 49.1 & 49.7 & 47.5 & -- & 47.6 \\
+DAPO & Tail & n=4 & 43.1 & 43.7 & 41.7 & -- & 38.2 \\
+DAPO & Tail & n=16 & 42.6 & 43.6 & 42.8 & -- & 44.1 \\
+DAPO & Tail & P=64 & 41.1 & 43.4 & 41.3 & -- & 38.9 \\
+DAPO & Tail & P=256 & 42.6 & 43.8 & 43.1 & -- & 44.0 \\
+DAPO & Sorted & Default & 33.9 (0.8) & 45.3 & 37.7 (0.4) & -- & 41.4 (0.3) \\
+DAPO & Sorted & L=1K & 31.4 & 44.0 & 37.3 & -- & 37.6 \\
+DAPO & Sorted & L=4K & 42.5 & 49.9 & 42.7 & -- & 48.9 \\
+DAPO & Sorted & n=4 & 35.9 & 43.3 & 40.6 & -- & 44.6 \\
+DAPO & Sorted & n=16 & 31.0 & 45.6 & 34.1 & -- & 39.1 \\
+DAPO & Sorted & P=64 & 35.7 & 44.4 & 38.9 & -- & 43.1 \\
+DAPO & Sorted & P=256 & 34.1 & 46.0 & 35.0 & -- & 40.3 \\
+\end{longtable}}
+
+{\footnotesize\setlength{\tabcolsep}{5pt}
+\begin{longtable}{lllrrrrr}
+\caption{Training allocator peak (GiB, whole run), the primary memory forecast (4B: fitted on 0.6B and 1.7B), for all 63 configurations. Default cells are mean (SD) over three seeds; sweeps are single runs. A dash means not forecast (4B: GRPO and DAPO Sync only).}\label{tab:sizeconfigs3}\\
+\toprule
+ &  &  & 0.6B & \multicolumn{2}{c}{1.7B} & \multicolumn{2}{c}{4B} \\
+\cmidrule(lr){4-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Alg. & Schedule & Workload & Meas. & Pred. & Meas. & Pred. & Meas. \\
+\midrule\endfirsthead
+\toprule
+ &  &  & 0.6B & \multicolumn{2}{c}{1.7B} & \multicolumn{2}{c}{4B} \\
+\cmidrule(lr){4-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Alg. & Schedule & Workload & Meas. & Pred. & Meas. & Pred. & Meas. \\
+\midrule\endhead
+\bottomrule\endfoot
+GRPO & Sync & Default & 11.6 (0.0) & 32.0 & 32.1 (0.0) & 34.3 & 34.6 (0.0) \\
+GRPO & Sync & L=1K & 11.1 & 32.0 & 32.1 & -- & 33.7 \\
+GRPO & Sync & L=4K & 13.0 & 32.0 & 32.1 & -- & 36.5 \\
+GRPO & Sync & n=4 & 11.6 & 32.0 & 32.1 & -- & 34.6 \\
+GRPO & Sync & n=16 & 11.6 & 32.0 & 32.1 & -- & 34.6 \\
+GRPO & Sync & P=64 & 11.6 & 32.0 & 32.1 & -- & 34.6 \\
+GRPO & Sync & P=256 & 11.6 & 32.0 & 32.1 & -- & 34.6 \\
+GRPO & Tail & Default & 11.6 (0.0) & 32.0 & 32.1 (0.0) & -- & 34.6 (0.0) \\
+GRPO & Tail & L=1K & 11.1 & 32.0 & 32.1 & -- & 33.7 \\
+GRPO & Tail & L=4K & 13.0 & 32.0 & 32.1 & -- & 36.5 \\
+GRPO & Tail & n=4 & 11.6 & 32.0 & 32.1 & -- & 34.6 \\
+GRPO & Tail & n=16 & 11.6 & 32.0 & 32.1 & -- & 34.6 \\
+GRPO & Tail & P=64 & 11.6 & 32.0 & 32.1 & -- & 34.6 \\
+GRPO & Tail & P=256 & 11.6 & 32.0 & 32.1 & -- & 34.6 \\
+GRPO & Sorted & Default & 11.6 (0.0) & 32.0 & 32.1 (0.0) & -- & 34.6 (0.0) \\
+GRPO & Sorted & L=1K & 11.1 & 32.0 & 32.1 & -- & 33.7 \\
+GRPO & Sorted & L=4K & 13.0 & 32.0 & 32.1 & -- & 36.5 \\
+GRPO & Sorted & n=4 & 11.6 & 32.0 & 32.1 & -- & 34.6 \\
+GRPO & Sorted & n=16 & 11.6 & 32.0 & 32.1 & -- & 34.6 \\
+GRPO & Sorted & P=64 & 11.6 & 32.0 & 32.1 & -- & 34.6 \\
+GRPO & Sorted & P=256 & 11.6 & 32.0 & 32.1 & -- & 34.6 \\
+PPO & Sync & Default & 11.6 (0.0) & 32.0 & 32.1 (0.0) & -- & 34.9 (0.0) \\
+PPO & Sync & L=1K & 11.1 & 32.0 & 32.1 & -- & 33.8 \\
+PPO & Sync & L=4K & 13.0 & 32.0 & 32.1 & -- & 37.1 \\
+PPO & Sync & n=4 & 11.6 & 32.0 & 32.1 & -- & 34.9 \\
+PPO & Sync & n=16 & 11.6 & 32.0 & 32.1 & -- & 34.9 \\
+PPO & Sync & P=64 & 11.6 & 32.0 & 32.1 & -- & 34.9 \\
+PPO & Sync & P=256 & 11.6 & 32.0 & 32.1 & -- & 34.9 \\
+PPO & Tail & Default & 11.6 (0.0) & 32.0 & 32.1 (0.0) & -- & 34.9 (0.0) \\
+PPO & Tail & L=1K & 11.1 & 32.0 & 32.1 & -- & 33.8 \\
+PPO & Tail & L=4K & 13.0 & 32.0 & 32.1 & -- & 37.1 \\
+PPO & Tail & n=4 & 11.6 & 32.0 & 32.1 & -- & 34.9 \\
+PPO & Tail & n=16 & 11.6 & 32.0 & 32.1 & -- & 34.9 \\
+PPO & Tail & P=64 & 11.6 & 32.0 & 32.1 & -- & 34.9 \\
+PPO & Tail & P=256 & 11.6 & 32.0 & 32.1 & -- & 34.9 \\
+PPO & Sorted & Default & 11.6 (0.0) & 32.0 & 32.1 (0.0) & -- & 34.9 (0.0) \\
+PPO & Sorted & L=1K & 11.1 & 32.0 & 32.1 & -- & 33.8 \\
+PPO & Sorted & L=4K & 13.0 & 32.0 & 32.1 & -- & 37.1 \\
+PPO & Sorted & n=4 & 11.6 & 32.0 & 32.1 & -- & 34.9 \\
+PPO & Sorted & n=16 & 11.6 & 32.0 & 32.1 & -- & 34.9 \\
+PPO & Sorted & P=64 & 11.6 & 32.0 & 32.1 & -- & 34.9 \\
+PPO & Sorted & P=256 & 11.6 & 32.0 & 32.1 & -- & 34.9 \\
+DAPO & Sync & Default & 11.6 (0.0) & 32.0 & 32.1 (0.0) & 34.3 & 34.6 (0.0) \\
+DAPO & Sync & L=1K & 11.1 & 32.0 & 32.1 & -- & 33.7 \\
+DAPO & Sync & L=4K & 13.0 & 32.0 & 32.1 & -- & 36.5 \\
+DAPO & Sync & n=4 & 11.6 & 32.0 & 32.1 & -- & 34.6 \\
+DAPO & Sync & n=16 & 11.6 & 32.0 & 32.1 & -- & 34.6 \\
+DAPO & Sync & P=64 & 11.6 & 32.0 & 32.1 & -- & 34.6 \\
+DAPO & Sync & P=256 & 11.6 & 32.0 & 32.1 & -- & 34.6 \\
+DAPO & Tail & Default & 11.6 (0.0) & 32.0 & 32.1 (0.0) & -- & 34.6 (0.0) \\
+DAPO & Tail & L=1K & 11.1 & 32.0 & 32.1 & -- & 33.7 \\
+DAPO & Tail & L=4K & 13.0 & 32.0 & 32.1 & -- & 36.5 \\
+DAPO & Tail & n=4 & 11.6 & 32.0 & 32.1 & -- & 34.6 \\
+DAPO & Tail & n=16 & 11.6 & 32.0 & 32.1 & -- & 34.6 \\
+DAPO & Tail & P=64 & 11.6 & 32.0 & 32.1 & -- & 34.6 \\
+DAPO & Tail & P=256 & 11.6 & 32.0 & 32.1 & -- & 34.6 \\
+DAPO & Sorted & Default & 11.6 (0.0) & 32.0 & 32.1 (0.0) & -- & 34.6 (0.0) \\
+DAPO & Sorted & L=1K & 11.1 & 32.0 & 32.1 & -- & 33.7 \\
+DAPO & Sorted & L=4K & 13.0 & 32.0 & 32.1 & -- & 36.5 \\
+DAPO & Sorted & n=4 & 11.6 & 32.0 & 32.1 & -- & 34.6 \\
+DAPO & Sorted & n=16 & 11.6 & 32.0 & 32.1 & -- & 34.6 \\
+DAPO & Sorted & P=64 & 11.6 & 32.0 & 32.1 & -- & 34.6 \\
+DAPO & Sorted & P=256 & 11.6 & 32.0 & 32.1 & -- & 34.6 \\
+\end{longtable}}

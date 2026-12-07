@@ -1,0 +1,4 @@
+# Copyright 2026 the authors of "Beyond the Reward Curve"
+# Licensed under the Apache License, Version 2.0 (see LICENSE).
+- name: sched_single_turn
+  _target_: recipe.dapo.sched.agent_loop.SchedSingleTurnAgentLoop

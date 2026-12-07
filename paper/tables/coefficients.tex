@@ -1,0 +1,17 @@
+\begin{tabular}{llrrrrrrrr}
+\toprule
+ & & \multicolumn{2}{c}{Generation + reward} & \multicolumn{2}{c}{Training} & \multicolumn{2}{c}{Other} & \multicolumn{2}{c}{OLS intercept (s)} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+Algorithm & Schedule & s/TFLOP & TFLOP/s (\% peak) & s/TFLOP & TFLOP/s (\% peak) & s/GB & s/update & Gen. & Train \\
+\midrule
+GRPO & Sync & 0.0721 & 13.9 (4.4) & 0.0169 & 59.1 (19.0) & 2.281 & 2.72 & \textminus{}1.2 & +3.4 \\
+GRPO & Tail & 0.0722 & 13.9 (4.4) & 0.0172 & 58.2 (18.7) & 2.074 & 2.47 & \textminus{}12.9 & +1.9 \\
+GRPO & Sorted & 0.0748 & 13.4 (4.3) & 0.0170 & 58.9 (18.9) & 2.139 & 2.55 & \textminus{}7.4 & +1.9 \\
+PPO & Sync & 0.0693 & 14.4 (4.6) & 0.0179 & 55.7 (17.9) & 2.216 & 2.64 & +1.6 & +9.6 \\
+PPO & Tail & 0.0681 & 14.7 (4.7) & 0.0188 & 53.2 (17.0) & 2.058 & 2.45 & \textminus{}7.1 & +8.8 \\
+PPO & Sorted & 0.0727 & 13.8 (4.4) & 0.0181 & 55.4 (17.8) & 2.099 & 2.50 & \textminus{}8.7 & +5.5 \\
+DAPO & Sync & 0.0667 & 15.0 (4.8) & 0.0175 & 57.1 (18.3) & 2.463 & 2.94 & +3.9 & +3.6 \\
+DAPO & Tail & 0.0678 & 14.8 (4.7) & 0.0179 & 55.8 (17.9) & 2.107 & 2.51 & \textminus{}9.5 & +3.1 \\
+DAPO & Sorted & 0.0712 & 14.0 (4.5) & 0.0178 & 56.0 (18.0) & 2.089 & 2.49 & \textminus{}1.3 & +5.4 \\
+\bottomrule
+\end{tabular}

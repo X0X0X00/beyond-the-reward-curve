@@ -1,0 +1,28 @@
+{
+  "snapshot": "2026-10-18 11:52 CST",
+  "source_directory": "analysis/shared_load_20261018/fit_report",
+  "source_table_directory": "analysis/shared_load_20261018/tables_v2",
+  "formal_runs": 81,
+  "unique_configurations": 63,
+  "core_runs": 27,
+  "sweep_runs": 54,
+  "timing_policy": "shared_load; same first-50 steps for work/time/request idle",
+  "selection": "81 completed original formal runs; no pilot, rerun, ballast, duplicate checkpoint spill or archived directory",
+  "target_size_measurements": "none in this 0.6B snapshot",
+  "sha256": {
+    "coefficients.csv": "e4e01e3e46753ba45d59bbfc1281839cb0fc4841b123277055fd60c4fa11ff75",
+    "cross_validation.csv": "3c052ffc59f7618573d664d4396978eef82ec0fe861ade5c25f7c848972db6c7",
+    "fit_diagnostics.json": "1b72d45d0762b1f250ee423c569fcc4e24048061720521dfe47c81058ba342f5",
+    "fit_first50_06b.csv": "2fdd5fd4cea89e39517580de762ea47f2fb67fce9253e28106720c802f50f3c5",
+    "idle_first50_06b.csv": "93ff04b68d973ebe375ddfbfcf78403087f9e1f7a60a7005c39e26d066c5455b",
+    "runs_06b.csv": "1e6c03a402f607a40127f2b3e936d57da0e442f8a9d752411f94d3724c1d6dca",
+    "val2k_equivalence.json": "723563b27f13a4a57df9c496d9bea86633ea07545620178319e0e80099b61ed2"
+  },
+  "path_scrub": {
+    "rule": "Training-server path prefixes removed by a one-off scrub (script not bundled); the storage-volume name in runs_06b.csv ckpt_on is replaced by \"default\"; values otherwise byte-identical. data/frozen_1.7b/ and data/frozen_4b/ ship separate redacted derivatives of the 1.7B forecast and the 4B late snapshot; their manifests record the original and redacted hashes.",
+    "pre_scrub_sha256": {
+      "runs_06b.csv": "251e02aa14fd549185827b9d4008230c40922799d832ba44feef56550b0f1b09",
+      "fit_diagnostics.json": "f5b6120e650d843a8fe768b91400e7b78709779f8bd89f3bcd8aef5fde949f1b"
+    }
+  }
+}

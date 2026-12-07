@@ -1,0 +1,17 @@
+\begin{tabular}{llrrrrrr}
+\toprule
+ & & & & & \multicolumn{3}{c}{Recorded GPU-hours} \\
+\cmidrule(lr){6-8}
+Algorithm & Schedule & Val@50 (\%) & Val@100 (\%) & MATH-500 (\%) & Per run & Failed, sum & MATH-500, sum \\
+\midrule
+GRPO & Sync & $53.3 \pm 0.7$ & $54.3 \pm 0.5$ & $51.9 \pm 1.4$ & $6.37 \pm 2.96$ & 4.95 & 0.08 \\
+GRPO & Tail & $54.7 \pm 1.0$ & $53.3 \pm 1.0$ & $50.6 \pm 0.4$ & $6.00 \pm 0.39$ & 0.30 & 0.08 \\
+GRPO & Sorted & $54.1 \pm 1.9$ & $55.1 \pm 1.0$ & $52.5 \pm 0.9$ & $7.65 \pm 2.96$ & 0.09 & 5.35 \\
+PPO & Sync & $56.1 \pm 2.4$ & $54.0 \pm 0.7$ & $52.9 \pm 1.0$ & $7.09 \pm 0.91$ & 1.47 & 0.07 \\
+PPO & Tail & $53.3 \pm 1.1$ & $53.3 \pm 2.6$ & $51.7 \pm 2.4$ & $7.14 \pm 0.12$ & 0.69 & 0.08 \\
+PPO & Sorted & $53.5 \pm 1.0$ & $54.1 \pm 1.5$ & $52.4 \pm 1.4$ & $7.49 \pm 0.99$ & 1.54 & 0.07 \\
+DAPO & Sync & $55.7 \pm 1.1$ & $57.7 \pm 0.5$ & $53.9 \pm 1.7$ & $7.96 \pm 2.90$ & 4.99 & 0.07 \\
+DAPO & Tail & $54.3 \pm 0.7$ & $57.4 \pm 1.6$ & $56.3 \pm 0.6$ & $9.72 \pm 1.25$ & 2.49 & 0.07 \\
+DAPO & Sorted & $54.5 \pm 2.4$ & $56.7 \pm 1.7$ & $54.4 \pm 0.5$ & $6.96 \pm 0.37$ & 0.49 & 0.06 \\
+\bottomrule
+\end{tabular}

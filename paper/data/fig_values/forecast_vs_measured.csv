@@ -1,0 +1,142 @@
+panel,series,size,algo,scheduler,variant,n_runs,meas_sec,pred_sec,ratio,err_pct,x_pos,stat,value,forecast
+a,configuration,1.7b,dapo,sorted,default,3,289.811,658.103,2.2708,127.08,,,,frozen before the first 1.7B run
+a,configuration,1.7b,dapo,sorted,len1k,1,285.971,610.321,2.13421,113.421,,,,frozen before the first 1.7B run
+a,configuration,1.7b,dapo,sorted,len4k,1,318.291,802.835,2.52233,152.233,,,,frozen before the first 1.7B run
+a,configuration,1.7b,dapo,sorted,n16,1,523.038,1122.82,2.14673,114.673,,,,frozen before the first 1.7B run
+a,configuration,1.7b,dapo,sorted,n4,1,179.697,391.923,2.18102,118.102,,,,frozen before the first 1.7B run
+a,configuration,1.7b,dapo,sorted,p256,1,617.384,1242.03,2.01176,101.176,,,,frozen before the first 1.7B run
+a,configuration,1.7b,dapo,sorted,p64,1,150.211,368.824,2.45537,145.537,,,,frozen before the first 1.7B run
+a,configuration,1.7b,dapo,sync,default,3,303.621,596.046,1.96312,96.3124,,,,frozen before the first 1.7B run
+a,configuration,1.7b,dapo,sync,len1k,1,254.836,488.841,1.91826,91.8256,,,,frozen before the first 1.7B run
+a,configuration,1.7b,dapo,sync,len4k,1,336.225,678.879,2.01912,101.912,,,,frozen before the first 1.7B run
+a,configuration,1.7b,dapo,sync,n16,1,502.639,1064.27,2.11736,111.736,,,,frozen before the first 1.7B run
+a,configuration,1.7b,dapo,sync,n4,1,183.458,371.713,2.02615,102.615,,,,frozen before the first 1.7B run
+a,configuration,1.7b,dapo,sync,p256,1,607.842,1200.45,1.97494,97.4936,,,,frozen before the first 1.7B run
+a,configuration,1.7b,dapo,sync,p64,1,154.356,299.807,1.94231,94.231,,,,frozen before the first 1.7B run
+a,configuration,1.7b,dapo,tail,default,3,338.896,783.046,2.31058,131.058,,,,frozen before the first 1.7B run
+a,configuration,1.7b,dapo,tail,len1k,1,312.435,679.357,2.1744,117.44,,,,frozen before the first 1.7B run
+a,configuration,1.7b,dapo,tail,len4k,1,350.497,850.406,2.42629,142.629,,,,frozen before the first 1.7B run
+a,configuration,1.7b,dapo,tail,n16,1,598.049,1279.82,2.13999,113.999,,,,frozen before the first 1.7B run
+a,configuration,1.7b,dapo,tail,n4,1,214.293,541.756,2.52811,152.811,,,,frozen before the first 1.7B run
+a,configuration,1.7b,dapo,tail,p256,1,671.137,1513.55,2.2552,125.52,,,,frozen before the first 1.7B run
+a,configuration,1.7b,dapo,tail,p64,1,171.38,418.082,2.43951,143.951,,,,frozen before the first 1.7B run
+a,configuration,1.7b,grpo,sorted,default,3,226.778,574.037,2.53128,153.128,,,,frozen before the first 1.7B run
+a,configuration,1.7b,grpo,sorted,len1k,1,214.7,458.136,2.13384,113.384,,,,frozen before the first 1.7B run
+a,configuration,1.7b,grpo,sorted,len4k,1,258.95,710.319,2.74307,174.307,,,,frozen before the first 1.7B run
+a,configuration,1.7b,grpo,sorted,n16,1,432.304,1052.43,2.43446,143.446,,,,frozen before the first 1.7B run
+a,configuration,1.7b,grpo,sorted,n4,1,118.317,311.08,2.62921,162.921,,,,frozen before the first 1.7B run
+a,configuration,1.7b,grpo,sorted,p256,1,431.825,1084.6,2.51165,151.165,,,,frozen before the first 1.7B run
+a,configuration,1.7b,grpo,sorted,p64,1,124.311,313.028,2.5181,151.81,,,,frozen before the first 1.7B run
+a,configuration,1.7b,grpo,sync,default,3,205.476,471.923,2.29673,129.673,,,,frozen before the first 1.7B run
+a,configuration,1.7b,grpo,sync,len1k,1,183.564,379.38,2.06674,106.674,,,,frozen before the first 1.7B run
+a,configuration,1.7b,grpo,sync,len4k,1,238.042,577.617,2.42654,142.654,,,,frozen before the first 1.7B run
+a,configuration,1.7b,grpo,sync,n16,1,397.222,962.376,2.42277,142.277,,,,frozen before the first 1.7B run
+a,configuration,1.7b,grpo,sync,n4,1,123.798,247.82,2.00181,100.181,,,,frozen before the first 1.7B run
+a,configuration,1.7b,grpo,sync,p256,1,396.415,960.392,2.42269,142.269,,,,frozen before the first 1.7B run
+a,configuration,1.7b,grpo,sync,p64,1,108.658,246.36,2.2673,126.73,,,,frozen before the first 1.7B run
+a,configuration,1.7b,grpo,tail,default,3,211.742,556.498,2.62818,162.818,,,,frozen before the first 1.7B run
+a,configuration,1.7b,grpo,tail,len1k,1,207.186,448.776,2.16605,116.605,,,,frozen before the first 1.7B run
+a,configuration,1.7b,grpo,tail,len4k,1,218.5,728.037,3.33198,233.198,,,,frozen before the first 1.7B run
+a,configuration,1.7b,grpo,tail,n16,1,416.86,1035.4,2.48381,148.381,,,,frozen before the first 1.7B run
+a,configuration,1.7b,grpo,tail,n4,1,113.833,294.673,2.58865,158.865,,,,frozen before the first 1.7B run
+a,configuration,1.7b,grpo,tail,p256,1,419.413,1022.17,2.43715,143.715,,,,frozen before the first 1.7B run
+a,configuration,1.7b,grpo,tail,p64,1,112.433,279.317,2.4843,148.43,,,,frozen before the first 1.7B run
+a,configuration,1.7b,ppo,sorted,default,3,333.432,726.071,2.17757,117.757,,,,frozen before the first 1.7B run
+a,configuration,1.7b,ppo,sorted,len1k,1,307.576,636.632,2.06984,106.984,,,,frozen before the first 1.7B run
+a,configuration,1.7b,ppo,sorted,len4k,1,338.346,887.29,2.62243,162.243,,,,frozen before the first 1.7B run
+a,configuration,1.7b,ppo,sorted,n16,1,627.165,1453.65,2.31781,131.781,,,,frozen before the first 1.7B run
+a,configuration,1.7b,ppo,sorted,n4,1,171.92,398.474,2.31779,131.779,,,,frozen before the first 1.7B run
+a,configuration,1.7b,ppo,sorted,p256,1,642.965,1432.19,2.22748,122.748,,,,frozen before the first 1.7B run
+a,configuration,1.7b,ppo,sorted,p64,1,178.531,401.678,2.24991,124.991,,,,frozen before the first 1.7B run
+a,configuration,1.7b,ppo,sync,default,3,327.635,668.031,2.03895,103.895,,,,frozen before the first 1.7B run
+a,configuration,1.7b,ppo,sync,len1k,1,281.378,539.933,1.91889,91.8888,,,,frozen before the first 1.7B run
+a,configuration,1.7b,ppo,sync,len4k,1,336.556,775.402,2.30393,130.393,,,,frozen before the first 1.7B run
+a,configuration,1.7b,ppo,sync,n16,1,604.506,1305.39,2.15943,115.943,,,,frozen before the first 1.7B run
+a,configuration,1.7b,ppo,sync,n4,1,161.537,363.32,2.24914,124.914,,,,frozen before the first 1.7B run
+a,configuration,1.7b,ppo,sync,p256,1,612.03,1305.98,2.13384,113.384,,,,frozen before the first 1.7B run
+a,configuration,1.7b,ppo,sync,p64,1,157.094,328.921,2.09378,109.378,,,,frozen before the first 1.7B run
+a,configuration,1.7b,ppo,tail,default,3,293.382,668.692,2.27925,127.925,,,,frozen before the first 1.7B run
+a,configuration,1.7b,ppo,tail,len1k,1,288.449,607.449,2.10591,110.591,,,,frozen before the first 1.7B run
+a,configuration,1.7b,ppo,tail,len4k,1,312.858,785.093,2.50942,150.942,,,,frozen before the first 1.7B run
+a,configuration,1.7b,ppo,tail,n16,1,610.013,1261.46,2.06792,106.792,,,,frozen before the first 1.7B run
+a,configuration,1.7b,ppo,tail,n4,1,157.316,349.582,2.22216,122.216,,,,frozen before the first 1.7B run
+a,configuration,1.7b,ppo,tail,p256,1,659.761,1406.95,2.13252,113.252,,,,frozen before the first 1.7B run
+a,configuration,1.7b,ppo,tail,p64,1,156.45,362.195,2.31508,131.508,,,,frozen before the first 1.7B run
+"a,b",configuration,4b,grpo,sync,default,3,265.591,270.72,1.01931,1.93116,-0.32,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,grpo,sync,len1k,1,287.559,260.89,0.907257,-9.27427,0.68,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,grpo,sync,len4k,1,281.549,274.16,0.973756,-2.62441,1.68,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,grpo,sync,n4,1,146.111,181.22,1.24029,24.029,2.68,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,grpo,sync,n16,1,505.522,433.05,0.856639,-14.3361,3.68,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,grpo,sync,p64,1,145.305,177.01,1.2182,21.8196,4.68,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,grpo,sync,p256,1,515.242,440,0.853968,-14.6032,5.68,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,grpo,tail,default,3,268.966,279.07,1.03757,3.75661,-0.24,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,grpo,tail,len1k,1,295.763,283.98,0.960161,-3.98393,0.76,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,grpo,tail,len4k,1,258.796,256.23,0.990085,-0.991515,1.76,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,grpo,tail,n4,1,138.454,188.86,1.36406,36.4063,2.76,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,grpo,tail,n16,1,503.735,459.67,0.912523,-8.74766,3.76,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,grpo,tail,p64,1,138.142,196.66,1.42361,42.3608,4.76,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,grpo,tail,p256,1,508.826,465.34,0.914537,-8.54634,5.76,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,grpo,sorted,default,3,294.785,296.88,1.00711,0.710687,-0.16,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,grpo,sorted,len1k,1,299.25,292.28,0.976708,-2.32916,0.84,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,grpo,sorted,len4k,1,289.049,293.31,1.01474,1.47414,1.84,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,grpo,sorted,n4,1,159,207.44,1.30465,30.4654,2.84,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,grpo,sorted,n16,1,535.431,469.17,0.876247,-12.3753,3.84,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,grpo,sorted,p64,1,159.704,209.29,1.31049,31.0487,4.84,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,grpo,sorted,p256,1,532.882,459,0.861354,-13.8646,5.84,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,ppo,sync,default,3,413.712,420.23,1.01575,1.57541,-0.08,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,ppo,sync,len1k,1,445.38,418.39,0.9394,-6.05999,0.92,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,ppo,sync,len4k,1,403.687,419.6,1.03942,3.94192,1.92,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,ppo,sync,n4,1,223.189,262.67,1.17689,17.6895,2.92,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,ppo,sync,n16,1,783.187,729.1,0.93094,-6.90601,3.92,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,ppo,sync,p64,1,225.295,271.07,1.20318,20.3178,4.92,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,ppo,sync,p256,1,801.847,721.95,0.900359,-9.96412,5.92,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,ppo,tail,default,3,390.731,422.11,1.08031,8.03075,0,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,ppo,tail,len1k,1,453.892,414.52,0.913257,-8.67431,1,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,ppo,tail,len4k,1,382.519,412.32,1.07791,7.79072,2,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,ppo,tail,n4,1,213.14,275.01,1.29028,29.0279,3,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,ppo,tail,n16,1,793.418,747.87,0.942593,-5.74073,4,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,ppo,tail,p64,1,219.175,265.78,1.21264,21.2638,5,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,ppo,tail,p256,1,759.294,724.08,0.953623,-4.63773,6,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,ppo,sorted,default,3,437.054,442.33,1.01207,1.20717,0.08,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,ppo,sorted,len1k,1,461.178,431.14,0.934867,-6.51332,1.08,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,ppo,sorted,len4k,1,427.213,411.27,0.962681,-3.73186,2.08,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,ppo,sorted,n4,1,231.704,291.05,1.25613,25.6129,3.08,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,ppo,sorted,n16,1,806.98,732.12,0.907234,-9.27656,4.08,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,ppo,sorted,p64,1,237.653,296.58,1.24795,24.7954,5.08,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,ppo,sorted,p256,1,777.055,749.23,0.964192,-3.58083,6.08,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,dapo,sync,default,3,426.487,425.91,0.998646,-0.135369,0.16,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,dapo,sync,len1k,1,399.278,394.76,0.988685,-1.13154,1.16,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,dapo,sync,len4k,1,458.513,416.49,0.908349,-9.16506,2.16,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,dapo,sync,n4,1,259.702,292.39,1.12587,12.5867,3.16,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,dapo,sync,n16,1,748.76,639.87,0.854573,-14.5427,4.16,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,dapo,sync,p64,1,224.147,263.81,1.17695,17.6951,5.16,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,dapo,sync,p256,1,874.358,765.76,0.875797,-12.4203,6.16,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,dapo,tail,default,3,482.143,473.12,0.981286,-1.87137,0.24,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,dapo,tail,len1k,1,438.99,449.4,1.02371,2.37135,1.24,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,dapo,tail,len4k,1,482.785,460.63,0.95411,-4.589,2.24,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,dapo,tail,n4,1,281.053,347.48,1.23635,23.635,3.24,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,dapo,tail,n16,1,839.431,713.7,0.850219,-14.9781,4.24,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,dapo,tail,p64,1,239.507,320.17,1.33679,33.6788,5.24,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,dapo,tail,p256,1,977.667,773.21,0.790873,-20.9127,6.24,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,dapo,sorted,default,3,418.457,416.54,0.995419,-0.458112,0.32,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,dapo,sorted,len1k,1,404.782,401.83,0.992707,-0.729281,1.32,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,dapo,sorted,len4k,1,432.402,392.66,0.90809,-9.19098,2.32,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,dapo,sorted,n4,1,255.459,305.22,1.19479,19.4791,3.32,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,dapo,sorted,n16,1,735.182,649.95,0.884067,-11.5933,4.32,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,dapo,sorted,p64,1,227.471,271.64,1.19417,19.4174,5.32,,,fit on 0.6B+1.7B
+"a,b",configuration,4b,dapo,sorted,p256,1,820.677,717.09,0.873779,-12.6221,6.32,,,fit on 0.6B+1.7B
+b,column_mean,4b,,,default,9,,,,1.63855,,,,fit on 0.6B+1.7B
+b,column_mean,4b,,,len1k,9,,,,-4.03605,,,,fit on 0.6B+1.7B
+b,column_mean,4b,,,len4k,9,,,,-1.89845,,,,fit on 0.6B+1.7B
+b,column_mean,4b,,,n4,9,,,,24.3258,,,,fit on 0.6B+1.7B
+b,column_mean,4b,,,n16,9,,,,-10.9441,,,,fit on 0.6B+1.7B
+b,column_mean,4b,,,p64,9,,,,25.8219,,,,fit on 0.6B+1.7B
+b,column_mean,4b,,,p256,9,,,,-11.2391,,,,fit on 0.6B+1.7B
+a,summary,1.7b,,,,,,,,,,cost_mape_pred_pct,128.567,frozen before the first 1.7B run
+a,summary,1.7b,,,,,,,,,,max_ape_pred_pct,233.198,frozen before the first 1.7B run
+a,summary,4b,,,,,,,,,,cost_mape_pred_pct,11.9876,fit on 0.6B+1.7B
+a,summary,4b,,,,,,,,,,max_ape_pred_pct,42.3608,fit on 0.6B+1.7B
+a,summary,4b,,,,,,,,,,mape_default_pct,2.18629,fit on 0.6B+1.7B
+a,summary,1.7b,,,,,,,,,,ratio_min,1.91826,frozen before the first 1.7B run
+a,summary,1.7b,,,,,,,,,,ratio_max,3.33198,frozen before the first 1.7B run
+b,direct_label,4b,grpo,tail,p64,1,138.142,196.66,1.42361,42.3608,4.76,,,fit on 0.6B+1.7B

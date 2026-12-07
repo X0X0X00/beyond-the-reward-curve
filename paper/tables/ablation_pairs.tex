@@ -1,0 +1,19 @@
+\begin{tabular}{lrrrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{Seconds/update} & \multicolumn{5}{c}{Dedicated vs.\ shared (\%)} & \\ \cmidrule(lr){2-3}\cmidrule(lr){4-8}
+Configuration & Shared & Dedicated & Tokens & Time & Norm. & Gen. & Train & Jobs on node \\
+\midrule
+GRPO Sync s1 & 163.1 & 164.3 & +1.3 & +0.7 & \textminus{}0.5 & +3.5 & \textminus{}2.4 & 1.9 \\
+GRPO Sync L=1K & 150.8 & 125.9 & \textminus{}0.2 & \textminus{}16.5 & \textminus{}16.4 & \textminus{}6.9 & \textminus{}19.5 & 7.7 \\
+GRPO Sync n=4 & 89.0 & 83.5 & \textminus{}1.2 & \textminus{}6.2 & \textminus{}5.1 & +1.8 & \textminus{}8.0 & 5.5 \\
+GRPO Sync P=64 & 88.0 & 80.9 & \textminus{}3.1 & \textminus{}8.1 & \textminus{}5.2 & +2.5 & \textminus{}8.5 & 7.9 \\
+PPO Sync s1 & 243.0 & 218.3 & \textminus{}3.9 & \textminus{}10.2 & \textminus{}6.6 & 0.0 & \textminus{}8.5 & 3.0 \\
+PPO Sync L=1K & 206.8 & 184.0 & +0.5 & \textminus{}11.0 & \textminus{}11.4 & \textminus{}7.9 & \textminus{}11.3 & 7.8 \\
+PPO Sync n=4 & 136.8 & 106.3 & \textminus{}12.5 & \textminus{}22.3 & \textminus{}11.7 & \textminus{}1.7 & \textminus{}14.3 & 6.9 \\
+PPO Sync P=64 & 116.5 & 109.3 & 0.0 & \textminus{}6.2 & \textminus{}6.2 & +3.1 & \textminus{}8.4 & 7.9 \\
+DAPO Sync s1 & 213.2 & 197.7 & \textminus{}2.8 & \textminus{}7.3 & \textminus{}4.3 & +1.2 & \textminus{}10.1 & 8.0 \\
+DAPO Sync L=1K & 175.2 & 154.6 & \textminus{}0.6 & \textminus{}11.8 & \textminus{}11.6 & \textminus{}8.0 & \textminus{}14.4 & 8.0 \\
+DAPO Sync n=4 & 135.4 & 137.4 & +3.7 & +1.5 & \textminus{}1.2 & +4.0 & \textminus{}10.0 & 7.0 \\
+DAPO Sync P=64 & 109.0 & 108.5 & +3.1 & \textminus{}0.4 & \textminus{}2.9 & +3.1 & \textminus{}9.8 & 4.9 \\
+\bottomrule
+\end{tabular}

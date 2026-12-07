@@ -1,0 +1,47 @@
+diff --git a/verl/workers/rollout/vllm_rollout/vllm_async_server.py b/verl/workers/rollout/vllm_rollout/vllm_async_server.py
+index 068a469..65438d5 100644
+--- a/verl/workers/rollout/vllm_rollout/vllm_async_server.py
++++ b/verl/workers/rollout/vllm_rollout/vllm_async_server.py
+@@ -11,6 +11,7 @@
+ # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ # See the License for the specific language governing permissions and
+ # limitations under the License.
++# Modified in 2026 by the authors of "Beyond the Reward Curve": per-run ZMQ socket tag VERL_ZMQ_TAG (see env/patches/).
+ import argparse
+ import asyncio
+ import inspect
+@@ -141,6 +142,8 @@ class vLLMHttpServer:
+         # with EADDRINUSE; a stale socket from a crashed run trips the same
+         # error on restart.
+         os.environ["VERL_RAY_JOB_ID"] = ray.get_runtime_context().get_job_id()
++        if os.environ.get("VERL_ZMQ_TAG"):  # same per-run tag as the sender (vllm_rollout.py); see the comment there
++            os.environ["VERL_RAY_JOB_ID"] += f"-{os.environ['VERL_ZMQ_TAG']}"
+ 
+         self.config = self._init_config(config)
+         self.model_config = self._init_model_config(model_config)
+diff --git a/verl/workers/rollout/vllm_rollout/vllm_rollout.py b/verl/workers/rollout/vllm_rollout/vllm_rollout.py
+index 79a08d5..a68b417 100644
+--- a/verl/workers/rollout/vllm_rollout/vllm_rollout.py
++++ b/verl/workers/rollout/vllm_rollout/vllm_rollout.py
+@@ -11,6 +11,7 @@
+ # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ # See the License for the specific language governing permissions and
+ # limitations under the License.
++# Modified in 2026 by the authors of "Beyond the Reward Curve": per-run ZMQ socket tag VERL_ZMQ_TAG (see env/patches/).
+ """
+ The vllm_rollout that can be applied in different backend
+ When working with FSDP:
+@@ -138,6 +139,13 @@ class ServerAdapter(BaseRollout):
+         # stale socket file) cannot collide on the shared /tmp namespace.
+         local_rank = self.rollout_rank % local_world_size
+         job_id = ray.get_runtime_context().get_job_id()
++        # Every run starts its own Ray cluster (RAY_ADDRESS=local), so the Ray job id is "01000000" in all of them and
++        # concurrent runs on one host would share this socket path: a sender's os.remove()+bind() could steal another
++        # run's receiver mid weight sync, causing a crash in rebuild_ipc or a hang.
++        # VERL_ZMQ_TAG (set per launch by scripts/run_0.6b.sh, inherited by every Ray process) makes the path unique;
++        # vllm_async_server.py appends the same tag on the receiver side.
++        if os.environ.get("VERL_ZMQ_TAG"):
++            job_id = f"{job_id}-{os.environ['VERL_ZMQ_TAG']}"
+         self.zmq_handle = f"ipc:///tmp/rl-colocate-zmq-{job_id}-replica-{self.replica_rank}-rank-{local_rank}.sock"
+ 
+         self.use_shm = not is_support_ipc()

@@ -1,0 +1,38 @@
+{
+  "kind": "late_snapshot",
+  "prediction_file": "q3_4b_late_snapshot_20261023_main_redacted.json",
+  "sha256": {
+    "q3_4b_late_snapshot_20261023_main_redacted.json": "e1861f2e2d2d6b103d84c75787c97ea43dfc9e2a3f29c4c34adb6984d8c37c8a",
+    "q3_4b_late_snapshot_20261023_fit_table.csv": "b50472c6ed08679304c1db2cb47715071e591e65bc7735ae6fc7ab77dc4c8bc2",
+    "q3_4b_late_snapshot_20261023_tail_bubble_runs.csv": "a51de652073df653ca324f4dd4dd2a2a69742fb69bf0e09d173aaa3330ac556f"
+  },
+  "original": {
+    "file": "q3_4b_late_snapshot_20261023_main.json",
+    "sha256": "87228a35d8cf0f72166949576b69f848abdf553cd4f32d36df5f4b6bcb506f23",
+    "bytes": 17249,
+    "location": "Kept unchanged by the authors (not bundled); available on request."
+  },
+  "redaction": {
+    "rules": [
+      "server path prefixes -> <code>/, <scripts>/, <out>/, <models>/, <scratch>/",
+      "a few internal notes removed or reworded (two provenance notes)"
+    ],
+    "scope": "Byte-level substitution inside JSON strings: server path prefixes and a few internal notes.",
+    "strings_changed": 4,
+    "substitutions": 5,
+    "check": "Keys, order and numbers are identical to the original; the original (SHA-256 above) is kept by the authors and available on request."
+  },
+  "inputs": "fit_table and tail_bubble_runs are the 0.6B+1.7B shared-load collection the snapshot was fitted on, byte for byte (their SHA-256 equal the inputs recorded in the snapshot).",
+  "snapshot_written_at_utc": "2026-10-23T05:59:19+00:00",
+  "first_target_queue_start": "2026-10-23T13:49:18+08:00",
+  "first_counted_target_run_start": "2026-10-23T14:01:40+08:00",
+  "first_target_update_completed": "2026-10-23T14:09:45+08:00",
+  "protocol_exception": "Late snapshot, not a pre-measurement freeze and not pre-registered. The 4B jobs were first launched at 13:49:18 CST on 2026-10-23, ten minutes before this snapshot was written (13:59:19 CST); those attempts were stopped during their first rollout, a 13:58 relaunch exited within seconds, and the counted 4B runs started at 14:01:40 CST. No 4B update had completed and no 4B file was read when the snapshot was written; the first 4B update completed at 14:09:45 CST.",
+  "differences_from_1.7b_freeze": [
+    "Fitted on 0.6B and 1.7B (162 runs); token transfer auto -> loglinear (1.7B freeze: 0.6B only, carry).",
+    "Layout 2gpu-fsdp2-offload-vllm2xtp1 (2 GPUs per run); memory evaluated with AdamW foreach off, as deployed.",
+    "Ex-ante time and phase split for all 63 configurations; the linear parameter-count baseline and the memory forecast only for the two planned runs (GRPO and DAPO Sync, default workload); no request-idle forecast.",
+    "speedup_vs_sync is not stored in the snapshot: scripts/size_tables.py derives it as Sync s/step / schedule s/step of the snapshot matrix (2-decimal values; predict_q3 add_speedups arithmetic)."
+  ],
+  "scope": "Locally kept late snapshot; time and phase outputs used unchanged. This is not an externally timestamped preregistration. Measurement code and raw rollout traces are not bundled."
+}

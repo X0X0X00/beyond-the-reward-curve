@@ -1,0 +1,15 @@
+\begin{tabular}{llrrrrr}
+\toprule
+Algorithm & Schedule & Actor alloc. & Critic alloc. & Reserved peak & Device peak & KV cache (tokens / GiB) \\
+\midrule
+GRPO & Sync & $11.6 \pm 0.0$ & n/a & $12.3 \pm 0.0$ & $34.7 \pm 0.1$ & 244,656 / 26.13 \\
+GRPO & Tail & $11.6 \pm 0.0$ & n/a & $12.3 \pm 0.0$ & $34.8 \pm 0.1$ & 244,656 / 26.13 \\
+GRPO & Sorted & $11.6 \pm 0.0$ & n/a & $12.3 \pm 0.0$ & $34.9 \pm 0.1$ & 244,656 / 26.13 \\
+PPO & Sync & $11.6 \pm 0.0$ & $11.6 \pm 0.0$ & $12.3 \pm 0.0$ & $35.6 \pm 0.7$ & 244,656 / 26.13 \\
+PPO & Tail & $11.6 \pm 0.0$ & $11.6 \pm 0.0$ & $12.3 \pm 0.0$ & $34.8 \pm 0.1$ & 244,656 / 26.13 \\
+PPO & Sorted & $11.6 \pm 0.0$ & $11.6 \pm 0.0$ & $12.3 \pm 0.0$ & $34.9 \pm 0.1$ & 244,656 / 26.13 \\
+DAPO & Sync & $11.6 \pm 0.0$ & n/a & $12.3 \pm 0.0$ & $35.4 \pm 1.1$ & 244,656 / 26.13 \\
+DAPO & Tail & $11.6 \pm 0.0$ & n/a & $12.3 \pm 0.0$ & $34.8 \pm 0.1$ & 244,656 / 26.13 \\
+DAPO & Sorted & $11.6 \pm 0.0$ & n/a & $12.3 \pm 0.0$ & $34.7 \pm 0.1$ & 244,656 / 26.13 \\
+\bottomrule
+\end{tabular}

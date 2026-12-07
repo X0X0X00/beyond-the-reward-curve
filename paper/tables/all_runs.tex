@@ -1,0 +1,88 @@
+{\setlength{\tabcolsep}{4pt}
+\begin{longtable}{lllrrrrrrrr}
+\caption{All 81 completed formal runs; accuracies in percent. Steps are valid first-50 steps; seconds per update and attempted response tokens per update (thousands) use the matched first-50 window. Fresh is new prompts drawn per update (whole run); GPU-h is recorded total GPU-hours, including evaluation, checkpointing, and failed attempts, so quality can be read against realized cost. Val@50, 2K is greedy validation at update 50 with a 2,048-token decoding budget: online for all runs trained at the 2K limit and an offline re-validation of the update-50 checkpoint for the 18 response-limit runs, whose online value at their own limit is shown separately. MATH-500 is evaluated only for core runs at update 100. Core seeds are separate rows; sweeps use seed 1.}\label{tab:allruns}\\
+\toprule Algorithm & Schedule & Variant & Steps & s/update & Att.\ ktok & Fresh & GPU-h & Val@50, 2K & Val@50, own & MATH-500 \\ \midrule\endfirsthead
+\toprule Algorithm & Schedule & Variant & Steps & s/update & Att.\ ktok & Fresh & GPU-h & Val@50, 2K & Val@50, own & MATH-500 \\ \midrule\endhead
+\bottomrule\endfoot
+GRPO & Sync & s1 & 48 & 163.1 & 776 & 128 & 4.57 & 54.0 &  & 52.0 \\
+GRPO & Sync & s2 & 47 & 171.0 & 771 & 128 & 4.76 & 52.6 &  & 53.2 \\
+GRPO & Sync & s3 & 48 & 170.2 & 784 & 128 & 9.78 & 53.2 &  & 50.4 \\
+GRPO & Sync & L=1K & 48 & 150.8 & 613 & 128 & 4.26 & 54.8 & 52.4 & n/a \\
+GRPO & Sync & L=4K & 48 & 239.4 & 961 & 128 & 3.46 & 55.4 & 55.6 & n/a \\
+GRPO & Sync & n=4 & 48 & 89.0 & 400 & 128 & 1.31 & 53.6 &  & n/a \\
+GRPO & Sync & n=16 & 47 & 347.7 & 1,605 & 128 & 4.96 & 57.2 &  & n/a \\
+GRPO & Sync & P=64 & 48 & 88.0 & 400 & 64 & 1.30 & 53.4 &  & n/a \\
+GRPO & Sync & P=256 & 48 & 347.9 & 1,596 & 256 & 4.95 & 53.2 &  & n/a \\
+GRPO & Tail & s1 & 48 & 201.6 & 1,144 & 128 & 5.88 & 55.4 &  & 50.2 \\
+GRPO & Tail & s2 & 48 & 188.0 & 1,086 & 128 & 5.68 & 55.2 &  & 50.6 \\
+GRPO & Tail & s3 & 48 & 197.8 & 1,149 & 128 & 6.43 & 53.6 &  & 51.0 \\
+GRPO & Tail & L=1K & 48 & 164.4 & 889 & 128 & 2.35 & 55.6 & 53.4 & n/a \\
+GRPO & Tail & L=4K & 48 & 306.1 & 1,498 & 128 & 4.36 & 53.0 & 54.4 & n/a \\
+GRPO & Tail & n=4 & 47 & 103.7 & 593 & 128 & 1.51 & 54.0 &  & n/a \\
+GRPO & Tail & n=16 & 48 & 370.9 & 2,040 & 128 & 5.26 & 54.6 &  & n/a \\
+GRPO & Tail & P=64 & 47 & 97.4 & 570 & 64 & 1.42 & 52.8 &  & n/a \\
+GRPO & Tail & P=256 & 48 & 375.9 & 1,990 & 256 & 5.32 & 54.4 &  & n/a \\
+GRPO & Sorted & s1 & 48 & 202.4 & 1,087 & 128 & 5.90 & 56.2 &  & 53.6 \\
+GRPO & Sorted & s2 & 48 & 201.6 & 1,111 & 128 & 5.99 & 53.2 &  & 52.0 \\
+GRPO & Sorted & s3 & 48 & 203.7 & 1,106 & 128 & 11.07 & 52.8 &  & 52.0 \\
+GRPO & Sorted & L=1K & 48 & 170.3 & 872 & 133 & 2.47 & 54.2 & 51.2 & n/a \\
+GRPO & Sorted & L=4K & 48 & 291.9 & 1,384 & 133 & 4.33 & 54.6 & 55.4 & n/a \\
+GRPO & Sorted & n=4 & 48 & 108.3 & 622 & 133 & 1.60 & 55.0 &  & n/a \\
+GRPO & Sorted & n=16 & 48 & 373.2 & 1,970 & 133 & 9.87 & 54.4 &  & n/a \\
+GRPO & Sorted & P=64 & 48 & 109.0 & 654 & 67 & 1.61 & 53.2 &  & n/a \\
+GRPO & Sorted & P=256 & 48 & 394.0 & 1,978 & 266 & 5.71 & 54.4 &  & n/a \\
+PPO & Sync & s1 & 31 & 243.0 & 748 & 128 & 6.54 & 58.6 &  & 54.0 \\
+PPO & Sync & s2 & 48 & 235.7 & 717 & 128 & 6.60 & 53.8 &  & 52.6 \\
+PPO & Sync & s3 & 48 & 232.3 & 719 & 128 & 8.14 & 56.0 &  & 52.0 \\
+PPO & Sync & L=1K & 48 & 206.8 & 576 & 128 & 3.19 & 55.0 & 53.0 & n/a \\
+PPO & Sync & L=4K & 48 & 281.2 & 854 & 128 & 4.09 & 53.2 & 53.8 & n/a \\
+PPO & Sync & n=4 & 48 & 136.8 & 392 & 128 & 1.98 & 54.8 &  & n/a \\
+PPO & Sync & n=16 & 48 & 460.7 & 1,432 & 128 & 6.54 & 58.0 &  & n/a \\
+PPO & Sync & P=64 & 48 & 116.5 & 354 & 64 & 1.70 & 55.8 &  & n/a \\
+PPO & Sync & P=256 & 47 & 452.6 & 1,430 & 256 & 6.44 & 56.2 &  & n/a \\
+PPO & Tail & s1 & 48 & 230.7 & 898 & 128 & 7.01 & 54.6 &  & 51.8 \\
+PPO & Tail & s2 & 48 & 236.5 & 958 & 128 & 7.18 & 53.0 &  & 49.2 \\
+PPO & Tail & s3 & 48 & 243.5 & 924 & 128 & 7.24 & 52.4 &  & 54.0 \\
+PPO & Tail & L=1K & 48 & 215.0 & 837 & 128 & 3.06 & 53.0 & 53.2 & n/a \\
+PPO & Tail & L=4K & 48 & 280.2 & 1,123 & 128 & 4.03 & 53.8 & 54.6 & n/a \\
+PPO & Tail & n=4 & 48 & 121.7 & 500 & 128 & 1.77 & 52.6 &  & n/a \\
+PPO & Tail & n=16 & 48 & 438.8 & 1,713 & 128 & 6.24 & 55.8 &  & n/a \\
+PPO & Tail & P=64 & 48 & 132.0 & 526 & 64 & 1.91 & 53.4 &  & n/a \\
+PPO & Tail & P=256 & 48 & 500.8 & 1,876 & 256 & 7.05 & 55.2 &  & n/a \\
+PPO & Sorted & s1 & 48 & 259.8 & 967 & 128 & 8.63 & 54.2 &  & 54.0 \\
+PPO & Sorted & s2 & 48 & 244.6 & 937 & 128 & 6.80 & 52.4 &  & 51.6 \\
+PPO & Sorted & s3 & 48 & 251.1 & 1,018 & 128 & 7.04 & 54.0 &  & 51.6 \\
+PPO & Sorted & L=1K & 48 & 228.2 & 892 & 133 & 3.28 & 53.6 & 51.8 & n/a \\
+PPO & Sorted & L=4K & 48 & 335.1 & 1,232 & 133 & 4.97 & 54.4 & 54.8 & n/a \\
+PPO & Sorted & n=4 & 47 & 139.3 & 558 & 133 & 2.03 & 52.0 &  & n/a \\
+PPO & Sorted & n=16 & 48 & 505.5 & 1,813 & 133 & 7.31 & 56.4 &  & n/a \\
+PPO & Sorted & P=64 & 48 & 143.9 & 599 & 67 & 2.11 & 52.8 &  & n/a \\
+PPO & Sorted & P=256 & 48 & 513.3 & 1,785 & 266 & 7.36 & 53.8 &  & n/a \\
+DAPO & Sync & s1 & 48 & 213.2 & 1,498 & 329 & 6.29 & 54.6 &  & 55.0 \\
+DAPO & Sync & s2 & 48 & 217.2 & 1,534 & 325 & 11.31 & 56.8 &  & 52.0 \\
+DAPO & Sync & s3 & 48 & 211.9 & 1,523 & 329 & 6.29 & 55.8 &  & 54.8 \\
+DAPO & Sync & L=1K & 48 & 175.2 & 1,236 & 302 & 2.53 & 56.0 & 54.0 & n/a \\
+DAPO & Sync & L=4K & 48 & 283.8 & 1,739 & 292 & 4.26 & 55.0 & 54.2 & n/a \\
+DAPO & Sync & n=4 & 48 & 135.4 & 1,024 & 387 & 1.99 & 54.4 &  & n/a \\
+DAPO & Sync & n=16 & 48 & 380.8 & 2,589 & 256 & 5.46 & 55.2 &  & n/a \\
+DAPO & Sync & P=64 & 48 & 109.0 & 751 & 145 & 1.62 & 55.0 &  & n/a \\
+DAPO & Sync & P=256 & 48 & 423.0 & 3,140 & 630 & 6.12 & 56.2 &  & n/a \\
+DAPO & Tail & s1 & 48 & 287.0 & 2,283 & 331 & 9.32 & 55.0 &  & 56.4 \\
+DAPO & Tail & s2 & 48 & 276.1 & 2,253 & 336 & 11.12 & 54.4 &  & 56.8 \\
+DAPO & Tail & s3 & 47 & 276.1 & 2,232 & 330 & 8.71 & 53.6 &  & 55.6 \\
+DAPO & Tail & L=1K & 48 & 242.6 & 1,978 & 317 & 3.47 & 56.4 & 56.6 & n/a \\
+DAPO & Tail & L=4K & 48 & 335.7 & 2,461 & 291 & 4.85 & 55.2 & 53.8 & n/a \\
+DAPO & Tail & n=4 & 48 & 193.5 & 1,689 & 400 & 2.77 & 50.2 &  & n/a \\
+DAPO & Tail & n=16 & 48 & 465.2 & 3,480 & 259 & 6.61 & 56.8 &  & n/a \\
+DAPO & Tail & P=64 & 48 & 146.0 & 1,229 & 152 & 2.12 & 54.6 &  & n/a \\
+DAPO & Tail & P=256 & 48 & 547.5 & 4,336 & 627 & 12.14 & 59.0 &  & n/a \\
+DAPO & Sorted & s1 & 48 & 232.8 & 1,643 & 261 & 6.82 & 55.6 &  & 54.0 \\
+DAPO & Sorted & s2 & 48 & 236.6 & 1,687 & 256 & 7.38 & 51.8 &  & 54.2 \\
+DAPO & Sorted & s3 & 48 & 229.5 & 1,657 & 261 & 6.69 & 56.2 &  & 55.0 \\
+DAPO & Sorted & L=1K & 48 & 234.3 & 1,611 & 256 & 3.35 & 56.0 & 54.6 & n/a \\
+DAPO & Sorted & L=4K & 48 & 327.5 & 2,040 & 246 & 4.86 & 54.2 & 56.6 & n/a \\
+DAPO & Sorted & n=4 & 48 & 133.9 & 1,051 & 328 & 1.97 & 52.0 &  & n/a \\
+DAPO & Sorted & n=16 & 48 & 398.7 & 2,702 & 205 & 5.80 & 57.8 &  & n/a \\
+DAPO & Sorted & P=64 & 48 & 130.3 & 956 & 123 & 1.92 & 52.8 &  & n/a \\
+DAPO & Sorted & P=256 & 48 & 432.1 & 3,082 & 512 & 6.27 & 56.4 &  & n/a \\
+\end{longtable}}

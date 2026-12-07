@@ -1,0 +1,28 @@
+{
+  "prediction_file": "q3_1.7b_20261018T144519Z_redacted.json",
+  "sha256": {
+    "q3_1.7b_20261018T144519Z_redacted.json": "9009a3dcab9740f24d11ee9d05f16011e3ee7d010df6e15e2f85a8e6e5de058d",
+    "q3_1.7b_20261018T144519Z_fit_table.csv": "cd2119ddd58c68d4cde0955412ffa2f1abcc091f4808e85e499b7d0ba96056ed",
+    "q3_1.7b_20261018T144519Z_tail_bubble_runs.csv": "d797c1261779309649677553cfaf7e87174ca3e18cc032ca216041c36e7fe5de"
+  },
+  "original": {
+    "file": "q3_1.7b_20261018T144519Z.json",
+    "sha256": "ece503fe7ede322adf3e39f23a5952a3d57e570a4286ab4bfe36f340767f1c37",
+    "bytes": 336349,
+    "location": "Kept unchanged by the authors (not bundled); available on request."
+  },
+  "redaction": {
+    "rules": [
+      "server path prefixes -> <code>/, <scripts>/, <out>/, <models>/",
+      "a few internal notes removed or reworded (provenance and storage notes)"
+    ],
+    "scope": "Byte-level substitution inside JSON strings: server path prefixes and a few internal notes.",
+    "strings_changed": 298,
+    "substitutions": 298,
+    "check": "Keys, order and numbers are identical to the original; the original (SHA-256 above) is kept by the authors and available on request."
+  },
+  "frozen_at_utc": "2026-10-18T14:45:19.931159+00:00",
+  "first_target_queue_start": "2026-10-18T22:46:51+08:00",
+  "first_target_run": "1.7b-base-val0",
+  "scope": "Locally frozen forecast; time, baseline, memory, and idle outputs retained unchanged. This is not an externally timestamped preregistration. Measurement code and raw rollout traces are not bundled."
+}

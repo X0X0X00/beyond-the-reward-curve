@@ -1,0 +1,1365 @@
+diff --git a/dapo/sched/__init__.py b/dapo/sched/__init__.py
+new file mode 100644
+index 0000000..7a378bb
+--- /dev/null
++++ b/dapo/sched/__init__.py
+@@ -0,0 +1,2 @@
++# Copyright 2026 the authors of "Beyond the Reward Curve"
++# Licensed under the Apache License, Version 2.0 (see LICENSE).
+diff --git a/dapo/sched/accounting.py b/dapo/sched/accounting.py
+new file mode 100644
+index 0000000..7aa7aa1
+--- /dev/null
++++ b/dapo/sched/accounting.py
+@@ -0,0 +1,250 @@
++# Copyright 2026 the authors of "Beyond the Reward Curve"
++# Licensed under the Apache License, Version 2.0 (see LICENSE).
++"""Per-step accounting for the Tail and Sorted schedulers (sync runs use recipe/dapo/token_accounting.py).
++
++Same metric names as StepTokenStats where the meaning carries over, so scripts/summarize_runs.py reads these runs
++unchanged; one generation "round" here plays the role of a sync gen batch.
++
++  dapo/gen_rounds            rounds this step (Tail: short/long rounds incl. DAPO top-ups; Sorted: usually 1-2).
++                             NOT comparable across schedulers: a Sorted round can complete up to 4P groups.
++  dapo/gen_batch_equiv       gen_prompts / P = the work in units of sync gen batches (sync: equals gen_rounds);
++                             use this, not gen_rounds, when comparing schedulers (the cap is cap * P complete groups)
++  dapo/gen_prompts           complete groups (prompts whose n responses all finished in their round); in sync every
++                             generated prompt is a complete group, so the meaning is the same. Prompts launched
++                             (incl. unfinished ones) are sched/launched_prompts
++  dapo/gen_responses         requests launched (Tail short rounds launch floor(1.25 n) per prompt)
++  dapo/valid_groups          complete groups whose acc varies (or n == 1), for every algorithm, exactly as sync
++                             (token_accounting.record_no_filter / record_filter): for DAPO these are the kept groups,
++                             for GRPO/PPO (no filter, everything complete is trained on) the groups with a non-zero
++                             advantage. sched/kept_groups counts what the filter actually kept (GRPO/PPO: all)
++  dapo/acceptance_rate       valid_groups / gen_prompts
++  tokens/attempted_prompt    prompt tokens of every request returned (Tail: n_launch copies per prompt; requests
++                             aborted before admission included), cf. sync: n copies per generated prompt
++  tokens/attempted_prompt_unique  prompt tokens once per prompt launch (a deferred prompt counts again when it is
++                             relaunched), as sync's attempted_prompt_unique (once per generated prompt)
++  dapo/clipped_responses_filtered  responses of filtered groups that hit the length limit (as sync)
++  tokens/attempted_response  every response token decoded this step, finished or aborted
++     = accepted + filtered + surplus + extra + unfinished          (tokens/accounting_gap checks it)
++  tokens/extra_response      Tail: responses beyond the first n of a complete prompt (speculation, aborted or late)
++  tokens/unfinished_response responses of prompts not complete when their round stopped (deferred, regenerated later)
++  tokens/aborted_response    subset of extra + unfinished that came back aborted mid-generation (the rest had finished)
++  tokens/deferred_then_filtered_response  filtered groups whose prompt had been deferred before (this launch's tokens;
++                             the earlier launches are in the ledger)
++  sched/*                    launched / regenerated / deferred prompts, queue or buffer length, long round flag, round
++                             wall times (submit, time to stop condition, drain after abort)
++
++DAPO_TOKEN_LOG gets the same per-step JSON line as sync (status ok | cap_hit). SCHED_LEDGER (if set) gets one line
++per round with every request's outcome, tokens and submit/return time and every prompt's key, dataset index and how
++often it had been deferred: enough to recompute tail overhead across steps offline.
++"""
++
++import json
++import os
++import time
++from collections import defaultdict
++
++import numpy as np
++
++from .policies import EXTRA, FILTERED, KEPT, UNFINISHED, std_filter
++
++
++def _informative(vals) -> bool:
++    """Sync's definition of a valid group: the filter metric varies (or n == 1); unknown values count as valid,
++    as in sync when the metric is missing."""
++    if any(v is None for v in vals):
++        return True
++    return std_filter([float(v) for v in vals])
++
++
++def _zero_var_split(groups, values):
++    """Count zero-variance groups that are all correct / all wrong (by mean of the filter metric)."""
++    allc = allw = 0
++    for _, grp in groups:
++        v = [values[r] for r in grp]
++        if len(v) > 1 and float(np.std(v)) == 0:
++            m = float(np.mean(v))
++            allc += m >= 1.0 - 1e-6
++            allw += m <= 1e-6
++    return allc, allw
++
++
++class SchedStepStats:
++    def __init__(self, n_per_prompt: int, max_response_length: int, mode: str, prompts_per_step: int = 0):
++        self.n, self.max_len, self.mode = n_per_prompt, max_response_length, mode
++        self.P = prompts_per_step
++        self.log_path = os.environ.get("DAPO_TOKEN_LOG")
++        self.ledger_path = os.environ.get("SCHED_LEDGER")
++        self.attempt = os.environ.get("DAPO_ATTEMPT")
++        self.reset()
++
++    def reset(self):
++        self.c = defaultdict(float)
++        self.rounds = []
++
++    def record_round(self, step: int, rr, prompt_tokens: dict, timing: dict, queue_after=None):
++        """rr: finished RoundResult (policies.py); prompt_tokens: request -> prompt length. queue_after is set later
++        by set_queue_after (after the policy has removed this round's completed prompts)."""
++        spec, n = rr.spec, self.n
++        tok = rr.tokens_by_outcome()
++        tokens = rr.tokens
++        aborted_tok = sum(tokens[r] for r in rr.came_back_aborted)
++        clipped = sum(1 for r, t in tokens.items() if t >= self.max_len and r not in rr.came_back_aborted)
++        regenerated = sum(1 for it in spec.prompts if it.defers > 0)
++        dtf = [(p, g) for p, g in rr.filtered if spec.prompts[p].defers > 0]
++        R = spec.n_launch
++        prompt_unique = sum(max(prompt_tokens.get(r, 0) for r in range(p * R, (p + 1) * R)) for p in range(len(spec.prompts)))
++        valid = sum(1 for _, g in rr.kept + rr.filtered if _informative([rr.values.get(r) for r in g]))
++        clipped_filtered = sum(1 for _, g in rr.filtered for r in g if tokens[r] >= self.max_len)
++        c = self.c
++        c["gen_rounds"] += 1
++        c["long_rounds"] += spec.kind == "long"
++        c["gen_prompts"] += rr.n_complete
++        c["gen_responses"] += len(tokens)
++        c["launched_prompts"] += len(spec.prompts)
++        c["regenerated_prompts"] += regenerated
++        c["deferred_prompts"] += len(rr.unfinished)
++        c["valid_groups"] += valid
++        c["kept_groups"] += len(rr.kept)
++        c["filtered_groups"] += len(rr.filtered)
++        c["aborted_requests"] += len(rr.came_back_aborted)
++        c["attempted_response"] += sum(tokens.values())
++        c["attempted_prompt"] += float(sum(prompt_tokens.values()))
++        c["attempted_prompt_unique"] += float(prompt_unique)
++        c["clipped_filtered"] += clipped_filtered
++        c["kept_response"] += tok[KEPT]
++        c["filtered_response"] += tok[FILTERED]
++        c["extra_response"] += tok[EXTRA]
++        c["unfinished_response"] += tok[UNFINISHED]
++        c["aborted_response"] += aborted_tok
++        c["clipped_attempted"] += clipped
++        c["deferred_then_filtered_groups"] += len(dtf)
++        c["deferred_then_filtered_response"] += sum(tokens[r] for _, g in dtf for r in g)
++        allc, allw = _zero_var_split(rr.kept + rr.filtered, rr.values)
++        c["all_correct_groups"] += allc
++        c["all_wrong_groups"] += allw
++        kept_len = [tokens[r] for _, g in rr.kept for r in g]
++        rnd = {
++            "kind": spec.kind,
++            "prompts": len(spec.prompts),
++            "n_launch": spec.n_launch,
++            "requests": len(tokens),
++            "complete": rr.n_complete,
++            "kept": len(rr.kept),
++            "valid": valid,
++            "filtered": len(rr.filtered),
++            "unfinished": len(rr.unfinished),
++            "regenerated": regenerated,
++            "aborted_requests": len(rr.came_back_aborted),
++            "tokens": {k: int(v) for k, v in tok.items()},
++            "aborted_tokens": int(aborted_tok),
++            "kept_resp_len_mean": float(np.mean(kept_len)) if kept_len else 0.0,
++            "queue_after": queue_after,
++            "submitted_s": round(timing.get("submitted_s") or 0.0, 3),
++            "stop_s": round(timing["stop_s"], 3) if timing.get("stop_s") is not None else None,
++            "end_s": round(timing.get("end_s") or 0.0, 3),
++        }
++        self.rounds.append(rnd)
++        if self.ledger_path:
++            rel_ret = timing.get("t_return")
++            rel_sub = timing.get("t_submit")
++            rec = {
++                "step": step,
++                "round": len(self.rounds),
++                "attempt": self.attempt,
++                "time": time.time(),
++                **{k: rnd[k] for k in ("kind", "n_launch", "submitted_s", "stop_s", "end_s")},
++                "prompts": [
++                    {"key": it.key, "index": it.index, "defers": it.defers, "first_step": it.first_step,
++                     "outcome": "kept" if p in dict(rr.kept) else "filtered" if p in dict(rr.filtered) else "unfinished"}
++                    for p, it in enumerate(spec.prompts)
++                ],
++                "req_tokens": [int(tokens[r]) for r in range(len(tokens))],
++                "req_outcome": [rr.outcome[r] for r in range(len(tokens))],
++                "req_aborted": sorted(int(r) for r in rr.came_back_aborted),
++                "req_submit_s": [round(float(x), 3) for x in rel_sub] if rel_sub is not None else None,
++                "req_return_s": [round(float(x), 3) for x in rel_ret] if rel_ret is not None else None,
++                # order in which results were handed to the tracker (= arrival order at the driver)
++                # and when generation ended in the agent loop worker (s after the round's t0; null if unknown)
++                "req_seq": [int(x) for x in timing["seq"]] if timing.get("seq") is not None else None,
++                "req_gen_end_s": [round(float(x), 3) if np.isfinite(x) else None for x in timing["t_gen_end"]]
++                if timing.get("t_gen_end") is not None else None,
++            }
++            os.makedirs(os.path.dirname(os.path.abspath(self.ledger_path)), exist_ok=True)
++            with open(self.ledger_path, "a") as f:
++                f.write(json.dumps(rec) + "\n")
++        return rnd
++
++    def set_queue_after(self, queue_len: int):
++        """Pending prompts after the policy processed the last round (collect_step's after_round hook)."""
++        if self.rounds:
++            self.rounds[-1]["queue_after"] = int(queue_len)
++
++    def finalize(self, batch, surplus_tokens: float, surplus_groups: int, step: int, queue_len: int):
++        resp_len = batch.batch["responses"].shape[-1]
++        resp = batch.batch["attention_mask"][:, -resp_len:].sum(-1)
++        prompt = batch.batch["attention_mask"][:, :-resp_len].sum(-1)
++        c = self.c
++        c["accepted_response"] = float(resp.sum())
++        c["accepted_prompt"] = float(prompt.sum())
++        c["clipped_accepted"] = float((resp >= self.max_len).sum())
++        c["surplus_response"] = float(surplus_tokens)
++        c["surplus_groups"] = float(surplus_groups)
++        gap = c["attempted_response"] - (
++            c["accepted_response"] + c["surplus_response"] + c["filtered_response"] + c["extra_response"]
++            + c["unfinished_response"]
++        )
++        ends = [r["end_s"] for r in self.rounds] or [0.0]
++        stops = [r["stop_s"] for r in self.rounds if r["stop_s"] is not None]
++        drains = [r["end_s"] - r["stop_s"] for r in self.rounds if r["stop_s"] is not None]
++        metrics = {
++            "dapo/gen_rounds": c["gen_rounds"],
++            "dapo/gen_batch_equiv": c["gen_prompts"] / self.P if self.P else float("nan"),
++            "dapo/gen_prompts": c["gen_prompts"],
++            "dapo/gen_responses": c["gen_responses"],
++            "dapo/valid_groups": c["valid_groups"],
++            "dapo/all_correct_groups": c["all_correct_groups"],
++            "dapo/all_wrong_groups": c["all_wrong_groups"],
++            "dapo/surplus_groups": c["surplus_groups"],
++            "dapo/acceptance_rate": c["valid_groups"] / max(c["gen_prompts"], 1),
++            "tokens/attempted_response": c["attempted_response"],
++            "tokens/accepted_response": c["accepted_response"],
++            "tokens/filtered_response": c["filtered_response"],
++            "tokens/surplus_response": c["surplus_response"],
++            "tokens/extra_response": c["extra_response"],
++            "tokens/unfinished_response": c["unfinished_response"],
++            "tokens/aborted_response": c["aborted_response"],
++            "tokens/deferred_then_filtered_response": c["deferred_then_filtered_response"],
++            "tokens/accounting_gap": gap,
++            "tokens/attempted_prompt": c["attempted_prompt"],
++            "tokens/attempted_prompt_unique": c["attempted_prompt_unique"],
++            "tokens/accepted_prompt": c["accepted_prompt"],
++            "dapo/clipped_responses_attempted": c["clipped_attempted"],
++            "dapo/clipped_responses_filtered": c["clipped_filtered"],
++            "dapo/clipped_responses_accepted": c["clipped_accepted"],
++            "sched/kept_groups": c["kept_groups"],
++            "sched/long_rounds": c["long_rounds"],
++            "sched/launched_prompts": c["launched_prompts"],
++            "sched/regenerated_prompts": c["regenerated_prompts"],
++            "sched/deferred_prompts": c["deferred_prompts"],
++            "sched/filtered_groups": c["filtered_groups"],
++            "sched/deferred_then_filtered_groups": c["deferred_then_filtered_groups"],
++            "sched/aborted_requests": c["aborted_requests"],
++            "sched/pending_prompts": float(queue_len),
++            "timing_s/gen_round_max": max(ends),
++            "timing_s/gen_round_min": min(ends),
++            "timing_s/sched_time_to_stop": float(np.sum(stops)) if stops else 0.0,
++            "timing_s/sched_drain_after_stop": float(np.sum(drains)) if drains else 0.0,
++        }
++        self.dump(step, "ok", metrics)
++        return metrics
++
++    def dump(self, step, status, metrics=None):
++        if not self.log_path:
++            return
++        rec = {"step": step, "status": status, "attempt": self.attempt, "time": time.time(), "scheduler": self.mode,
++               "rounds": self.rounds, "counters": dict(self.c)}
++        if metrics is not None:
++            rec["metrics"] = metrics
++        os.makedirs(os.path.dirname(os.path.abspath(self.log_path)), exist_ok=True)
++        with open(self.log_path, "a") as f:
++            f.write(json.dumps(rec) + "\n")
+diff --git a/dapo/sched/agent_loop.py b/dapo/sched/agent_loop.py
+new file mode 100644
+index 0000000..1b17200
+--- /dev/null
++++ b/dapo/sched/agent_loop.py
+@@ -0,0 +1,83 @@
++# Copyright 2026 the authors of "Beyond the Reward Curve"
++# Licensed under the Apache License, Version 2.0 (see LICENSE).
++"""Single-turn agent loop for the Tail and Sorted schedulers.
++
++Same generation as verl's SingleTurnAgentLoop (it calls it), with two additions:
++  * the vLLM request id is the one the trainer chose (batch column `sched_rid`, e.g. "sched-<run>-<step>-<round>-<i>"),
++    so the trainer can abort single responses through SchedvLLMHttpServer.sched_abort();
++  * per-trajectory extra fields: sched_rid, sched_stop_reason ("completed" | "aborted"), sched_gen_tokens (tokens
++    decoded, also for an aborted request), sched_t_start / sched_t_end (wall clock, s);
++  * an aborted response is never trained on or used by the filter, so it is not sent to the reward function
++    (reward_score 0, no reward_extra_info): the streaming reward call (detokenize + math_verify + a Ray round trip)
++    would otherwise be overhead that only Tail/Sorted pay.
++Rows without `sched_rid` (validation) behave exactly like single_turn_agent.
++
++Registered through actor_rollout_ref.rollout.agent.agent_loop_config_path = recipe/dapo/sched/agent_loops.yaml and
++default_agent_loop = sched_single_turn (set by scripts/run_0.6b.sh for tail/sorted runs only).
++"""
++
++import time
++from typing import Any
++
++from verl.experimental.agent_loop.agent_loop import AgentLoopOutput
++from verl.experimental.agent_loop.single_turn_agent_loop import SingleTurnAgentLoop
++from verl.workers.rollout.llm_server import LLMServerClient
++
++SCHED_RID_PREFIX = "sched-"
++
++# LLMServerClient replaces every request id with a fresh uuid before it reaches vLLM (unless full_determinism, which
++# also changes vLLM's batching). Pass ours through. This module is imported only by tail/sorted runs.
++_stock_vllm_request_id = LLMServerClient._vllm_request_id
++
++
++def _vllm_request_id(self, request_id: str) -> str:
++    if isinstance(request_id, str) and request_id.startswith(SCHED_RID_PREFIX):
++        return request_id
++    return _stock_vllm_request_id(self, request_id)
++
++
++LLMServerClient._vllm_request_id = _vllm_request_id
++
++
++class _RequestIdClient:
++    """Wraps the agent loop's LLM client for one trajectory: forces our request id, keeps the raw TokenOutput."""
++
++    def __init__(self, client, request_id):
++        self._client, self._request_id, self.last = client, request_id, None
++
++    def __getattr__(self, name):
++        return getattr(self._client, name)
++
++    async def generate(self, request_id, **kwargs):
++        self.last = await self._client.generate(request_id=self._request_id or request_id, **kwargs)
++        return self.last
++
++
++class SchedSingleTurnAgentLoop(SingleTurnAgentLoop):
++    async def run(self, sampling_params: dict[str, Any], **kwargs) -> AgentLoopOutput:
++        rid = kwargs.get("sched_rid")
++        rid = str(rid) if rid is not None else None
++        client = _RequestIdClient(self.server_manager, rid)
++        self.server_manager = client
++        t_start = time.time()
++        try:
++            output = await super().run(sampling_params, **kwargs)
++        finally:
++            self.server_manager = client._client
++        raw = client.last
++        stop_reason = (raw.stop_reason if raw is not None else None) or "completed"
++        if rid is not None and stop_reason == "aborted" and output.reward_score is None:
++            # AgentLoopWorker._compute_score skips outputs whose reward_score is already set
++            output.reward_score = 0.0
++            output.extra_fields["reward_extra_info"] = {}
++        output.extra_fields.setdefault("num_cached_tokens", None)
++        output.extra_fields.update(
++            {
++                "sched_rid": rid,
++                "sched_stop_reason": "aborted" if stop_reason == "aborted" else "completed",
++                "sched_gen_tokens": len(raw.token_ids) if raw is not None else 0,
++                "sched_t_start": t_start,
++                "sched_t_end": time.time(),
++            }
++        )
++        return output
+diff --git a/dapo/sched/agent_loops.yaml b/dapo/sched/agent_loops.yaml
+new file mode 100644
+index 0000000..62f1698
+--- /dev/null
++++ b/dapo/sched/agent_loops.yaml
+@@ -0,0 +1,4 @@
++# Copyright 2026 the authors of "Beyond the Reward Curve"
++# Licensed under the Apache License, Version 2.0 (see LICENSE).
++- name: sched_single_turn
++  _target_: recipe.dapo.sched.agent_loop.SchedSingleTurnAgentLoop
+diff --git a/dapo/sched/main_sched.py b/dapo/sched/main_sched.py
+new file mode 100644
+index 0000000..4ce2624
+--- /dev/null
++++ b/dapo/sched/main_sched.py
+@@ -0,0 +1,36 @@
++# Copyright 2026 the authors of "Beyond the Reward Curve"
++# Licensed under the Apache License, Version 2.0 (see LICENSE).
++"""Entry point for the Tail / Sorted schedulers: recipe.dapo.main_dapo with RayDAPOTrainer swapped for
++SchedRayDAPOTrainer inside the TaskRunner actor (main_dapo imports the trainer class at run time).
++
++  python -m recipe.dapo.sched.main_sched <same overrides as main_dapo> +scheduler.mode=tail|sorted ...
++(see sched/trainer.py for the full set; scripts/run_0.6b.sh adds them for <size>-<algo>-<tail|sorted>-* runs)
++"""
++
++import hydra
++import ray
++
++from recipe.dapo.main_dapo import DAPOTaskRunner
++from verl.experimental.reward_loop import migrate_legacy_reward_impl
++from verl.trainer.main_ppo import run_ppo
++from verl.utils.device import auto_set_device
++
++
++class SchedTaskRunner(DAPOTaskRunner):
++    def run(self, config):
++        import recipe.dapo.dapo_ray_trainer as dapo_trainer_module
++        from recipe.dapo.sched.trainer import SchedRayDAPOTrainer
++
++        dapo_trainer_module.RayDAPOTrainer = SchedRayDAPOTrainer  # only in this actor process
++        return super().run(config)
++
++
++@hydra.main(config_path="../config", config_name="dapo_trainer", version_base=None)
++def main(config):
++    auto_set_device(config)
++    config = migrate_legacy_reward_impl(config)
++    run_ppo(config, task_runner_class=ray.remote(num_cpus=1)(SchedTaskRunner))
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/dapo/sched/manager.py b/dapo/sched/manager.py
+new file mode 100644
+index 0000000..e85d225
+--- /dev/null
++++ b/dapo/sched/manager.py
+@@ -0,0 +1,89 @@
++# Copyright 2026 the authors of "Beyond the Reward Curve"
++# Licensed under the Apache License, Version 2.0 (see LICENSE).
++"""Agent loop manager for the Tail and Sorted schedulers: one request per response, results as they finish.
++
++verl's AgentLoopManager.generate_sequences splits a batch over the agent loop workers and returns when every
++trajectory is done (asyncio.gather). stream_round() instead sends every row (= one response) as its own call to a
++worker, hands each result to a callback the moment it is back, and aborts the requests the callback names
++(SchedvLLMHttpServer.sched_abort). Tokenisation, generation, streaming reward and padding are verl's own worker code.
++Validation still goes through the inherited generate_sequences.
++
++Results are handed to the callback strictly in the order they reach this event loop (a done-callback per request
++feeds a FIFO queue), so arrival order decides which n responses form a group and which groups are the first P.
++"""
++
++import asyncio
++import time
++
++import numpy as np
++import ray
++
++from verl.experimental.agent_loop.agent_loop import AgentLoopManager, AgentLoopWorker
++from verl.protocol import DataProto
++from verl.utils.ray_utils import auto_await
++
++from .vllm_server import SCHED_MAX_CONCURRENCY
++
++
++class SchedAgentLoopManager(AgentLoopManager):
++    def __init__(self, *args, **kwargs):
++        # a round can have thousands of single-row calls in flight per worker
++        self.agent_loop_workers_class = ray.remote(max_concurrency=SCHED_MAX_CONCURRENCY)(AgentLoopWorker)
++        super().__init__(*args, **kwargs)
++        self.sched_servers = []
++
++    def set_sched_servers(self, servers):
++        self.sched_servers = list(servers)
++
++    async def _sched_abort(self, rids):
++        if rids:
++            await asyncio.gather(*[s.sched_abort.remote(rids) for s in self.sched_servers])
++
++    @auto_await
++    async def stream_round(self, gen_batch: DataProto, rids: list, order: list, on_result) -> dict:
++        """Submit row i of gen_batch as request rids[i], rows in the given order (round-robin over the workers).
++        on_result(i, single_row_output) -> (request ids to abort, stop) is called for every row as it comes back,
++        finished or aborted. Returns when every request is back (aborted ones return quickly)."""
++        assert self.sched_servers, "set_sched_servers() first"
++        await asyncio.gather(*[s.sched_reset.remote() for s in self.sched_servers])
++        workers = self.agent_loop_workers
++        t0 = time.time()
++        t_submit, t_return = np.zeros(len(rids)), np.zeros(len(rids))
++        seq = np.full(len(rids), -1, dtype=np.int64)  # position in the order results were handed to on_result
++        arrivals = asyncio.Queue()  # (row, future, arrival time): FIFO = order the results reached this loop
++        futs = []  # keep the futures referenced until the round is over
++
++        def arrived(fut, i):
++            arrivals.put_nowait((i, fut, time.time() - t0))
++
++        for j, i in enumerate(order):
++            row = gen_batch.select_idxs([i])
++            row.non_tensor_batch["sched_rid"] = np.array([rids[i]], dtype=object)
++            ref = workers[j % len(workers)].generate_sequences.remote(row)
++            futs.append(asyncio.wrap_future(ref.future()))
++            futs[-1].add_done_callback(lambda fut, i=i: arrived(fut, i))
++            t_submit[i] = time.time() - t0
++        t_submitted = time.time() - t0
++        n_back, t_stop = 0, None
++        while n_back < len(order):
++            batch = [await arrivals.get()]
++            while not arrivals.empty():  # everything that came back meanwhile, still in arrival order
++                batch.append(arrivals.get_nowait())
++            to_abort = []
++            for i, fut, t_ret in batch:
++                t_return[i], seq[i] = t_ret, n_back
++                n_back += 1
++                aborts, stop = on_result(i, fut.result())
++                to_abort.extend(aborts)
++                if stop and t_stop is None:
++                    t_stop = time.time() - t0
++            await self._sched_abort(to_abort)
++        return {
++            "t_submit": t_submit,
++            "t_return": t_return,
++            "seq": seq,
++            "t0": t0,
++            "submitted_s": t_submitted,
++            "stop_s": t_stop,
++            "end_s": time.time() - t0,
++        }
+diff --git a/dapo/sched/policies.py b/dapo/sched/policies.py
+new file mode 100644
+index 0000000..5467aa5
+--- /dev/null
++++ b/dapo/sched/policies.py
+@@ -0,0 +1,295 @@
++# Copyright 2026 the authors of "Beyond the Reward Curve"
++# Licensed under the Apache License, Version 2.0 (see LICENSE).
++"""Rollout schedulers for the Tail and Sorted ports: pure bookkeeping, no verl / Ray / torch imports.
++
++  Tail   = RollPacker tail batching (arXiv 2509.21009 §3; reference code github.com/Farrrrland/RollPacker,
++           roll/distributed/scheduler/multi_async_generate_scheduler.py, MultiAsyncDynamicSamplingScheduler)
++  Sorted = SortedRL on-policy mode (arXiv 2603.23414 §3.1-3.2; no public code)
++
++The trainer (sched/trainer.py) turns each RoundSpec into vLLM requests (one request per response), feeds every
++request that comes back (finished or aborted) through RoundTracker.on_result, aborts what the tracker returns, and
++builds the training batch from the groups in StepResult.kept.
++
++Invariants:
++  * complete groups only: a prompt yields a group only when n responses of ONE launch (one uid, one policy version)
++    have finished; the DAPO filter and the advantage only ever see complete groups.
++  * latest policy: all rounds of a step use that step's weights. Whatever is unfinished when a round stops is aborted,
++    its tokens are discarded, and the prompt is regenerated from scratch (new uid) in a later round / step.
++  * every generated token is accounted: each request ends in exactly one outcome
++    (kept | filtered | extra | unfinished; kept later splits into accepted | surplus at the step level).
++"""
++
++from collections import OrderedDict
++from dataclasses import dataclass, field
++from typing import Any, Callable, Optional
++
++import numpy as np
++
++KEPT, FILTERED, EXTRA, UNFINISHED = "kept", "filtered", "extra", "unfinished"
++
++
++@dataclass
++class PromptItem:
++    key: int  # unique per draw from the dataset (monotonic)
++    row: Any = None  # payload, opaque here (a single-row DataProto in the trainer)
++    index: int = -1  # dataset index (extra_info.index), for the ledger
++    defers: int = 0  # times launched and left unfinished (aborted when its round stopped)
++    first_step: int = -1
++
++
++@dataclass
++class RoundSpec:
++    kind: str  # "short" | "long" (Tail), "sorted" (Sorted)
++    prompts: list
++    n_launch: int  # responses launched per prompt (> n only in Tail short rounds)
++    stop_complete: Optional[int] = None  # stop once this many groups are complete
++    stop_accepted: Optional[int] = None  # stop once this many complete groups pass the filter
++
++
++def std_filter(values) -> bool:
++    """DAPO dynamic sampling, as in recipe/dapo/dapo_ray_trainer.py: keep a group if its metric varies."""
++    return len(values) == 1 or float(np.std(values)) > 0
++
++
++def keep_all(values) -> bool:
++    return True
++
++
++class RoundTracker:
++    """One round: requests are laid out prompt-major (request i belongs to prompt i // n_launch, like verl's
++    repeat(interleave=True)). A prompt completes when its first n finished responses are in; the rest of its
++    requests are then aborted (speculative extras, Tail only)."""
++
++    def __init__(self, spec: RoundSpec, n: int, keep_fn: Callable = keep_all):
++        assert spec.n_launch >= n
++        self.spec, self.n, self.keep_fn = spec, n, keep_fn
++        self.R = spec.n_launch
++        self.num_requests = len(spec.prompts) * self.R
++        self.inflight = set(range(self.num_requests))
++        self.finished = [[] for _ in spec.prompts]  # finished request ids per prompt, completion order
++        self.complete = {}  # prompt position -> its group (first n finished request ids)
++        self.kept, self.filtered = [], []  # prompt positions, completion order
++        self.values = {}
++        self.tokens = {}
++        self.came_back_aborted = set()
++        self.stopped = False
++
++    def prompt_of(self, req: int) -> int:
++        return req // self.R
++
++    def requests_of(self, p: int):
++        return range(p * self.R, (p + 1) * self.R)
++
++    def on_result(self, req: int, tokens: int, finished: bool, value=None):
++        """Feed one returned request. finished=False means it came back aborted (partial tokens).
++        Returns (request ids to abort now, whether the round should stop)."""
++        assert req in self.inflight, f"request {req} returned twice"
++        self.inflight.discard(req)
++        self.tokens[req] = int(tokens)
++        if not finished:
++            self.came_back_aborted.add(req)
++            return [], False
++        p = self.prompt_of(req)
++        self.values[req] = value
++        self.finished[p].append(req)
++        if self.stopped or p in self.complete or len(self.finished[p]) < self.n:
++            return [], False
++        group = self.finished[p][: self.n]
++        self.complete[p] = group
++        (self.kept if self.keep_fn([self.values[r] for r in group]) else self.filtered).append(p)
++        s = self.spec
++        if (s.stop_complete is not None and len(self.complete) >= s.stop_complete) or (
++            s.stop_accepted is not None and len(self.kept) >= s.stop_accepted
++        ):
++            self.stopped = True
++            return sorted(self.inflight), True
++        return [r for r in self.requests_of(p) if r in self.inflight], False
++
++    def finalize(self) -> "RoundResult":
++        assert not self.inflight, f"{len(self.inflight)} requests still in flight"
++        outcome = {}
++        for p in range(len(self.spec.prompts)):
++            grp = set(self.complete.get(p, ()))
++            for r in self.requests_of(p):
++                if p not in self.complete:
++                    outcome[r] = UNFINISHED
++                elif r in grp:
++                    outcome[r] = KEPT if p in self.kept else FILTERED
++                else:
++                    outcome[r] = EXTRA
++        unfinished = [p for p in range(len(self.spec.prompts)) if p not in self.complete]
++        return RoundResult(
++            spec=self.spec,
++            kept=[(p, self.complete[p]) for p in self.kept],
++            filtered=[(p, self.complete[p]) for p in self.filtered],
++            unfinished=unfinished,
++            outcome=outcome,
++            tokens=dict(self.tokens),
++            came_back_aborted=set(self.came_back_aborted),
++            values=dict(self.values),
++        )
++
++
++@dataclass
++class RoundResult:
++    spec: RoundSpec
++    kept: list  # [(prompt position, [request ids])]
++    filtered: list
++    unfinished: list  # prompt positions
++    outcome: dict  # request id -> KEPT | FILTERED | EXTRA | UNFINISHED
++    tokens: dict  # request id -> generated response tokens
++    came_back_aborted: set
++    values: dict
++    payload: Any = None  # trainer-side data for building the batch (request rows, outputs, uids)
++
++    @property
++    def n_complete(self) -> int:
++        return len(self.kept) + len(self.filtered)
++
++    def tokens_by_outcome(self) -> dict:
++        out = {KEPT: 0, FILTERED: 0, EXTRA: 0, UNFINISHED: 0}
++        for r, o in self.outcome.items():
++            out[o] += self.tokens.get(r, 0)
++        return out
++
++
++@dataclass
++class StepResult:
++    kept: list = field(default_factory=list)  # [(RoundResult, prompt position, [request ids])], first P
++    surplus: list = field(default_factory=list)  # kept groups beyond P (dropped, like sync's surplus cut)
++    rounds: list = field(default_factory=list)  # RoundResult per round
++
++
++class CapHit(Exception):
++    def __init__(self, msg, rounds):
++        super().__init__(msg)
++        self.rounds = rounds
++
++
++def collect_step(policy, source, step: int, P: int, cap: int, run_round: Callable,
++                 after_round: Optional[Callable] = None) -> StepResult:
++    """Run rounds until P complete groups pass the filter (exactly like sync: GRPO/PPO keep every complete group).
++
++    Cap (DAPO max_num_gen_batches), defined so it means the same as in sync, where one gen batch = P complete groups:
++    a step may complete at most cap * P groups; if it still has fewer than P accepted groups, the run dies (CAPHIT).
++    For Tail this is the same as "at most cap rounds" (every round completes at most P groups)."""
++    res = StepResult()
++    kept, completed = [], 0
++    while len(kept) < P:
++        budget = cap * P - completed if cap > 0 else None
++        if (budget is not None and budget <= 0) or len(res.rounds) >= 4 * max(cap, 6):
++            raise CapHit(
++                f"num_gen_batches={len(res.rounds)} (complete groups {completed}) >= max_num_gen_batches={cap}:"
++                f" only {len(kept)} < {P} groups kept. Generated too many.",
++                res.rounds,
++            )
++        spec = policy.next_round(step, first_round=not res.rounds, need=P - len(kept), budget=budget, source=source)
++        rr = run_round(spec)
++        policy.end_round(spec, rr, step)
++        if after_round is not None:
++            after_round(rr)
++        res.rounds.append(rr)
++        completed += rr.n_complete
++        kept.extend((rr, p, grp) for p, grp in rr.kept)
++    res.kept, res.surplus = kept[:P], kept[P:]
++    return res
++
++
++class TailPolicy:
++    """RollPacker tail batching.
++
++    Per step: if the long-prompt queue Q holds >= P prompts, the step's first round is a LONG round (the P oldest
++    queued prompts, n responses each, no early stop). Otherwise a SHORT round: floor(eta_p * P) fresh prompts,
++    floor(eta_r * n) responses each; a prompt completes with its first n finished responses (its extras are aborted);
++    the round stops when gen_batch prompts are complete and everything still running is aborted. Prompts are put in Q
++    when launched and leave Q when they complete (artifact MS L537-553, L1132-1135), so unfinished prompts stay in Q.
++    DAPO (paper §7): zero-variance groups are discarded and never re-queued; if fewer than P groups pass the filter,
++    the step continues with more short rounds (each counts as a gen batch).
++    """
++
++    def __init__(self, P: int, n: int, eta_prompts: float = 1.25, eta_responses: float = 1.25, gen_batch: int = 0):
++        self.P, self.n = P, n
++        self.P_spec = int(eta_prompts * P)
++        self.n_spec = max(n, int(eta_responses * n))
++        self.gen_batch = gen_batch or P
++        self.queue = OrderedDict()  # key -> PromptItem, insertion (= first launch) order
++
++    def next_round(self, step, first_round, need, budget, source) -> RoundSpec:
++        if first_round and len(self.queue) >= self.P:
++            keys = list(self.queue)[: self.P]
++            prompts = [self.queue.pop(k) for k in keys]
++            stop = budget if budget is not None and budget < self.P else None
++            return RoundSpec("long", prompts, self.n, stop_complete=stop)
++        prompts = source.take(self.P_spec, step)
++        for p in prompts:
++            self.queue[p.key] = p
++        stop = self.gen_batch if budget is None else min(self.gen_batch, budget)
++        return RoundSpec("short", prompts, self.n_spec, stop_complete=stop)
++
++    def end_round(self, spec: RoundSpec, rr: RoundResult, step: int):
++        done = {p for p, _ in rr.kept} | {p for p, _ in rr.filtered}
++        for pos, item in enumerate(spec.prompts):
++            if pos in done:
++                self.queue.pop(item.key, None)
++            else:
++                item.defers += 1
++                self.queue[item.key] = item  # short: already queued; long round cut by the cap: back at the end
++
++    def state_dict(self):
++        return {"queue": list(self.queue.values())}
++
++    def load_state_dict(self, sd):
++        self.queue = OrderedDict((p.key, p) for p in sd["queue"])
++
++    def pending(self) -> int:
++        return len(self.queue)
++
++
++class SortedPolicy:
++    """SortedRL on-policy mode.
++
++    A buffer of group_batches * P prompts is loaded only when the previous one is used up ("cache-aware loading").
++    Each step launches every pending buffer prompt (n responses each) and stops once P complete groups pass the filter
++    (GRPO/PPO: P complete groups); everything still running is aborted, its partial tokens discarded, and those prompts
++    stay pending and are regenerated from scratch next step with the new weights (§3.2, on-policy mode). With
++    group_batches=4 the in-flight load per step is 4P, 3P, 2P, P, the last step of a group waits for its slowest prompt.
++    DAPO: a filtered (zero-variance) group consumes its prompt. If the buffer runs dry before P groups are kept, the
++    next buffer is loaded within the same step (same weights, so still on-policy).
++    """
++
++    def __init__(self, P: int, n: int, group_batches: int = 4):
++        self.P, self.n, self.G = P, n, group_batches
++        self.buffer = []  # pending PromptItems, load order
++
++    def next_round(self, step, first_round, need, budget, source) -> RoundSpec:
++        if not self.buffer:
++            self.buffer = source.take(self.G * self.P, step)
++        return RoundSpec("sorted", list(self.buffer), self.n, stop_complete=budget, stop_accepted=need)
++
++    def end_round(self, spec: RoundSpec, rr: RoundResult, step: int):
++        done = {p for p, _ in rr.kept} | {p for p, _ in rr.filtered}
++        keep = []
++        for pos, item in enumerate(spec.prompts):
++            if pos not in done:
++                item.defers += 1
++                keep.append(item)
++        self.buffer = keep
++
++    def state_dict(self):
++        return {"buffer": list(self.buffer)}
++
++    def load_state_dict(self, sd):
++        self.buffer = list(sd["buffer"])
++
++    def pending(self) -> int:
++        return len(self.buffer)
++
++
++def make_policy(mode: str, P: int, n: int, cfg) -> object:
++    get = (lambda k, d: cfg.get(k, d)) if cfg is not None else (lambda k, d: d)
++    if mode == "tail":
++        return TailPolicy(P, n, eta_prompts=float(get("eta_prompts", 1.25)),
++                          eta_responses=float(get("eta_responses", 1.25)), gen_batch=int(get("gen_batch", 0)))
++    if mode == "sorted":
++        return SortedPolicy(P, n, group_batches=int(get("group_batches", 4)))
++    raise ValueError(f"unknown scheduler mode {mode!r} (sync uses the stock RayDAPOTrainer)")
+diff --git a/dapo/sched/trainer.py b/dapo/sched/trainer.py
+new file mode 100644
+index 0000000..6986a2e
+--- /dev/null
++++ b/dapo/sched/trainer.py
+@@ -0,0 +1,476 @@
++# Copyright 2026 the authors of "Beyond the Reward Curve"
++# Licensed under the Apache License, Version 2.0 (see LICENSE).
++"""RayDAPOTrainer with the Tail (RollPacker tail batching) or Sorted (SortedRL on-policy) rollout scheduler.
++
++Only the way a step's batch is *collected* changes; from `self.checkpoint_manager.sleep_replicas()` on, fit() is a
++verbatim copy of RayDAPOTrainer.fit (recipe/dapo/dapo_ray_trainer.py), so GRPO (filter off), PPO (critic + GAE) and
++DAPO (filter on) train exactly as in sync.
++
++Collection (policies.collect_step): rounds of single-response vLLM requests, each prompt's responses submitted
++together, prompts in a seeded random order; results are fed to a RoundTracker as they come back; the tracker decides
++which requests to abort. The step's batch is the first P complete groups that pass the filter, each group = n finished
++responses of one launch of one prompt, all generated with the current weights (asserted below).
++
++Config (hydra, set by scripts/run_0.6b.sh):
++  +scheduler.mode=tail|sorted
++  +scheduler.tail.eta_prompts=1.25  +scheduler.tail.eta_responses=1.25   (RollPacker default)
++  +scheduler.sorted.group_batches=4                                       (SortedRL default)
++  actor_rollout_ref.rollout.agent.agent_loop_config_path=<this dir>/agent_loops.yaml
++  actor_rollout_ref.rollout.agent.default_agent_loop=sched_single_turn
++  +actor_rollout_ref.rollout.agent.agent_loop_manager_class=recipe.dapo.sched.manager.SchedAgentLoopManager
++"""
++
++import os
++import uuid
++from collections import defaultdict
++from pprint import pprint
++
++import numpy as np
++import torch
++from tqdm import tqdm
++
++from verl import DataProto
++from verl.trainer.ppo.metric_utils import compute_data_metrics, compute_throughout_metrics, compute_timing_metrics
++from verl.trainer.ppo.ray_trainer import compute_advantage
++from verl.trainer.ppo.reward import extract_reward
++from verl.utils.checkpoint.checkpoint_manager import should_save_ckpt_esi
++from verl.utils.metric import reduce_metrics
++from verl.utils.profiler import marked_timer
++
++from ..dapo_ray_trainer import RayDAPOTrainer
++from .accounting import SchedStepStats
++from .policies import CapHit, PromptItem, RoundTracker, collect_step, keep_all, make_policy, std_filter
++
++
++def _resp_prompt_len(row: DataProto):
++    resp_len = row.batch["responses"].shape[-1]
++    am = row.batch["attention_mask"]
++    return int(am[0, -resp_len:].sum()), int(am[0, :-resp_len].sum())
++
++
++def concat_rows(rows: list) -> DataProto:
++    """DataProto.concat of single-row outputs whose non-tensor keys may differ (e.g. an extra field missing)."""
++    keys = set().union(*[r.non_tensor_batch.keys() for r in rows])
++    for r in rows:
++        for k in keys - r.non_tensor_batch.keys():
++            arr = np.empty(len(r), dtype=object)
++            arr[:] = None
++            r.non_tensor_batch[k] = arr
++    return DataProto.concat(rows)
++
++
++class PromptSource:
++    """Single prompts from the trainer's dataloader, across epochs. Rows drawn from a batch but not used yet stay
++    buffered; buffer, key counter and dataloader position go into the checkpoint (scheduler.pt)."""
++
++    def __init__(self, dataloader):
++        self.dl, self._it, self.rows, self.next_key, self.batches = dataloader, None, [], 0, 0
++
++    def _pull(self):
++        if self._it is None:
++            self._it = iter(self.dl)
++        try:
++            batch_dict = next(self._it)
++        except StopIteration:
++            self._it = iter(self.dl)
++            batch_dict = next(self._it)
++        self.batches += 1
++        dp = DataProto.from_single_dict(batch_dict)
++        self.rows.extend(dp.select_idxs([i]) for i in range(len(dp)))
++
++    def take(self, k: int, step: int) -> list:
++        while len(self.rows) < k:
++            self._pull()
++        out, self.rows = self.rows[:k], self.rows[k:]
++        items = []
++        for r in out:
++            info = r.non_tensor_batch.get("extra_info")
++            idx = info[0].get("index", -1) if info is not None and isinstance(info[0], dict) else -1
++            items.append(PromptItem(key=self.next_key, row=r, index=int(idx), first_step=step))
++            self.next_key += 1
++        return items
++
++    def state_dict(self):
++        return {"rows": self.rows, "next_key": self.next_key, "batches": self.batches, "dataloader": self.dl.state_dict()}
++
++    def load_state_dict(self, sd):
++        self.rows, self.next_key, self.batches = sd["rows"], sd["next_key"], sd["batches"]
++        self.dl.load_state_dict(sd["dataloader"])
++        self._it = None
++
++
++class SchedRayDAPOTrainer(RayDAPOTrainer):
++    def init_workers(self):
++        from verl.workers.rollout.replica import RolloutReplicaRegistry
++
++        from .vllm_server import SchedvLLMReplica
++
++        sched = self.config.get("scheduler", None)
++        self.sched_mode = sched.get("mode") if sched is not None else None
++        assert self.sched_mode in ("tail", "sorted"), f"scheduler.mode must be tail|sorted, got {self.sched_mode!r}"
++        assert not self.config.algorithm.use_kl_in_reward, "Tail/Sorted ports: KL in reward not supported"
++        RolloutReplicaRegistry.register("vllm", lambda: SchedvLLMReplica)
++        super().init_workers()
++        from .manager import SchedAgentLoopManager
++
++        assert isinstance(self.async_rollout_manager, SchedAgentLoopManager), (
++            "set +actor_rollout_ref.rollout.agent.agent_loop_manager_class=recipe.dapo.sched.manager.SchedAgentLoopManager"
++        )
++        self.async_rollout_manager.set_sched_servers(
++            [s for r in self.llm_server_manager.get_replicas() for s in r.servers]
++        )
++        P, n = self.config.data.train_batch_size, self.config.actor_rollout_ref.rollout.n
++        self.sched_policy = make_policy(self.sched_mode, P, n, sched.get(self.sched_mode, None))
++        self.sched_source = PromptSource(self.train_dataloader)
++        self.sched_seed = int(self.config.data.get("seed", 1) or 1)
++        self.sched_run_id = uuid.uuid4().hex[:8]
++        print(f"[sched] mode={self.sched_mode} policy={type(self.sched_policy).__name__} {vars(self.sched_policy).get('P_spec', '')}")
++
++    # -- checkpoint: the deferred-prompt queue / buffer and the prompt source are part of the training state -----------
++    def _sched_ckpt_path(self):
++        return os.path.join(self.config.trainer.default_local_dir, f"global_step_{self.global_steps}", "scheduler.pt")
++
++    def _save_checkpoint(self):
++        # scheduler.pt goes in first (atomically): verl writes latest_checkpointed_iteration.txt last, so a checkpoint
++        # that the tracker file points to always has its scheduler state, even if the process dies mid-save
++        path = self._sched_ckpt_path()
++        os.makedirs(os.path.dirname(path), exist_ok=True)
++        torch.save({"policy": self.sched_policy.state_dict(), "source": self.sched_source.state_dict()}, path + ".tmp")
++        os.replace(path + ".tmp", path)
++        super()._save_checkpoint()
++
++    def _load_checkpoint(self):
++        out = super()._load_checkpoint()
++        if self.global_steps > 0:
++            path = self._sched_ckpt_path()
++            assert os.path.exists(path), f"resuming a {self.sched_mode} run needs {path}"
++            sd = torch.load(path, weights_only=False)
++            self.sched_policy.load_state_dict(sd["policy"])
++            self.sched_source.load_state_dict(sd["source"])  # also restores the dataloader position
++            print(f"[sched] restored scheduler state: {self.sched_policy.pending()} pending prompts")
++        return out
++
++    # -- one round --------------------------------------------------------------------------------------------------
++    def _sched_round(self, spec, step: int, stats: SchedStepStats, keep_fn, metric_name: str, agent_metrics: list):
++        n = self.config.actor_rollout_ref.rollout.n
++        round_idx = len(stats.rounds) + 1
++        pb = DataProto.concat([it.row for it in spec.prompts])
++        pb.non_tensor_batch["uid"] = np.array([str(uuid.uuid4()) for _ in spec.prompts], dtype=object)
++        req = pb.repeat(repeat_times=spec.n_launch, interleave=True)  # request i -> prompt i // n_launch
++        gen = self._get_gen_batch(req)  # req keeps data_source / reward_model / extra_info / uid
++        rids = [f"sched-{self.sched_run_id}-{step}-{round_idx}-{i}" for i in range(len(req))]
++        rng = np.random.default_rng([self.sched_seed, step, round_idx])
++        order = [int(p) * spec.n_launch + j for p in rng.permutation(len(spec.prompts)) for j in range(spec.n_launch)]
++        tracker = RoundTracker(spec, n, keep_fn)
++        outs, prompt_tokens = {}, {}
++        t_gen_end = np.full(len(req), np.nan)  # wall clock when the agent loop got the request back from vLLM
++
++        def on_result(i, out: DataProto):
++            agent_metrics.extend(out.meta_info.pop("metrics", None) or [])
++            tokens, plen = _resp_prompt_len(out)
++            prompt_tokens[i] = plen
++            finished = out.non_tensor_batch["sched_stop_reason"][0] != "aborted"
++            if "sched_t_end" in out.non_tensor_batch:
++                t_gen_end[i] = float(out.non_tensor_batch["sched_t_end"][0])
++            value = None
++            if finished:
++                outs[i] = out
++                value = float(out.non_tensor_batch[metric_name][0]) if metric_name in out.non_tensor_batch else None
++            aborts, stop = tracker.on_result(i, tokens, finished, value)
++            return [rids[j] for j in aborts], stop
++
++        timing = self.async_rollout_manager.stream_round(gen, rids, order, on_result)
++        if "t0" in timing:
++            timing["t_gen_end"] = t_gen_end - timing["t0"]
++        rr = tracker.finalize()
++        rr.payload = {"req": req, "outs": outs, "step": step}
++        stats.record_round(step, rr, prompt_tokens, timing)  # queue_after: set_queue_after, after end_round
++        return rr
++
++    def _sched_build_batch(self, step_res, step: int) -> DataProto:
++        n = self.config.actor_rollout_ref.rollout.n
++        parts = []
++        for rr, _, grp in step_res.kept:
++            assert rr.payload["step"] == step, "latest-policy check: a group from an earlier step reached training"
++            assert len(grp) == n
++            parts.append(rr.payload["req"].select_idxs(grp).union(concat_rows([rr.payload["outs"][q] for q in grp])))
++        batch = concat_rows(parts)
++        # sync sets this on new_batch before generation (RayDAPOTrainer.fit); the actor's log-prob pass reads it
++        batch.meta_info["temperature"] = self.config.actor_rollout_ref.rollout.temperature
++        uids, counts = np.unique(batch.non_tensor_batch["uid"], return_counts=True)
++        assert len(uids) == self.config.data.train_batch_size and (counts == n).all(), "complete-group check failed"
++        assert (batch.non_tensor_batch["sched_stop_reason"] == "completed").all()
++        return batch
++
++    def fit(self):
++        """
++        The training loop of PPO.
++        The driver process only need to call the compute functions of the worker group through RPC
++        to construct the PPO dataflow.
++        The light-weight advantage computation is done on the driver process.
++        """
++        from omegaconf import OmegaConf
++
++        from verl.utils.tracking import Tracking
++
++        logger = Tracking(
++            project_name=self.config.trainer.project_name,
++            experiment_name=self.config.trainer.experiment_name,
++            default_backend=self.config.trainer.logger,
++            config=OmegaConf.to_container(self.config, resolve=True),
++        )
++
++        self.global_steps = 0
++        self.gen_steps = 0
++        self.max_steps_duration = 0
++
++        # load checkpoint before doing anything
++        self._load_checkpoint()
++        self.checkpoint_manager.update_weights()
++
++        # perform validation before training
++        # currently, we only support validation using the reward_function.
++        if self.config.trainer.get("val_before_train", True):
++            val_metrics = self._validate()
++            assert val_metrics, f"{val_metrics=}"
++            pprint(f"Initial validation metrics: {val_metrics}")
++            logger.log(data=val_metrics, step=self.global_steps)
++            if self.config.trainer.get("val_only", False):
++                return
++
++        # add tqdm
++        progress_bar = tqdm(total=self.total_training_steps, initial=self.global_steps, desc="Training Progress")
++
++        # we start from step 1
++        self.global_steps += 1
++        self.gen_steps += 1
++        last_val_metrics = None
++
++        prev_step_profile = False
++        curr_step_profile = (
++            self.global_steps in self.config.global_profiler.steps
++            if self.config.global_profiler.steps is not None
++            else False
++        )
++        next_step_profile = False
++
++        timing_raw = defaultdict(float)
++        P, n = self.config.data.train_batch_size, self.config.actor_rollout_ref.rollout.n
++        filter_cfg = self.config.algorithm.filter_groups
++        keep_fn = std_filter if filter_cfg.enable else keep_all
++        metric_name = filter_cfg.metric if filter_cfg.enable else "acc"
++        cap = filter_cfg.max_num_gen_batches if filter_cfg.enable else 0
++        stats = SchedStepStats(n, self.config.data.max_response_length, self.sched_mode, P)
++
++        while True:
++            if hasattr(self.actor_rollout_wg, "async_calls_finalize_fn_exec"):
++                self.actor_rollout_wg.async_calls_finalize_fn_exec(blocking=False)
++            metrics = {}
++
++            with marked_timer("start_profile", timing_raw):
++                self._start_profiling(
++                    not prev_step_profile and curr_step_profile
++                    if self.config.global_profiler.profile_continuous_steps
++                    else curr_step_profile
++                )
++
++            is_last_step = self.global_steps >= self.total_training_steps
++
++            with marked_timer("step", timing_raw):
++                # === collect: Tail / Sorted rounds until P complete groups pass the filter ===
++                agent_metrics = []
++                with marked_timer("gen", timing_raw, "red"):
++                    try:
++                        step_res = collect_step(
++                            self.sched_policy,
++                            self.sched_source,
++                            self.global_steps,
++                            P,
++                            cap,
++                            lambda spec: self._sched_round(
++                                spec, self.global_steps, stats, keep_fn, metric_name, agent_metrics
++                            ),
++                            after_round=lambda rr: stats.set_queue_after(self.sched_policy.pending()),
++                        )
++                    except CapHit as e:
++                        stats.dump(self.global_steps, "cap_hit")
++                        raise ValueError(str(e) + " Please check if your data are too difficult.") from e
++                for k, v in self._sched_agent_timing(agent_metrics).items():
++                    timing_raw[k] = v
++                with marked_timer("reward", timing_raw, "yellow"):
++                    batch = self._sched_build_batch(step_res, self.global_steps)
++                    reward_tensor, reward_extra_infos_dict = extract_reward(batch)
++                    batch.batch["token_level_scores"] = reward_tensor
++                    if reward_extra_infos_dict:
++                        batch.non_tensor_batch.update({k: np.array(v) for k, v in reward_extra_infos_dict.items()})
++                    batch.batch["token_level_rewards"] = batch.batch["token_level_scores"]
++                surplus_tokens = sum(rr.tokens[q] for rr, _, grp in step_res.surplus for q in grp)
++
++                # ===== verbatim from RayDAPOTrainer.fit from here on =====
++                self.checkpoint_manager.sleep_replicas()
++
++                # === Updating ===
++                # Balance the number of valid tokens across DP ranks.
++                # NOTE: This usually changes the order of data in the `batch`,
++                # which won't affect the advantage calculation (since it's based on uid),
++                # but might affect the loss calculation (due to the change of mini-batching).
++                # TODO: Decouple the DP balancing and mini-batching.
++                if self.config.trainer.balance_batch:
++                    self._balance_batch(batch, metrics=metrics)
++
++                # compute global_valid tokens
++                batch.meta_info["global_token_num"] = torch.sum(batch.batch["attention_mask"], dim=-1).tolist()
++
++                if not self.config.algorithm.use_kl_in_reward:
++                    batch = self.compute_kl_related_metrics(batch, metrics, timing_raw)
++
++                # compute values
++                if self.use_critic:
++                    with marked_timer("values", timing_raw, "cyan"):
++                        values = self._compute_values(batch)
++                        batch = batch.union(values)
++
++                # Compute rollout correction weights and off-policy metrics (inherited from RayPPOTrainer)
++                from verl.trainer.ppo.rollout_corr_helper import compute_rollout_correction_and_add_to_batch
++
++                rollout_corr_config = self.config.algorithm.get("rollout_correction", None)
++                if rollout_corr_config is not None and "rollout_log_probs" in batch.batch:
++                    batch, is_metrics = compute_rollout_correction_and_add_to_batch(batch, rollout_corr_config)
++                    # IS and off-policy metrics already have rollout_corr/ prefix
++                    metrics.update(is_metrics)
++                    # add diff of probs too.
++                    from verl.utils.debug.metrics import calculate_debug_metrics
++
++                    metrics.update(calculate_debug_metrics(batch))
++
++                with marked_timer("adv", timing_raw, "brown"):
++                    # compute advantages, executed on the driver process
++                    norm_adv_by_std_in_grpo = self.config.algorithm.get("norm_adv_by_std_in_grpo", True)
++                    batch = compute_advantage(
++                        batch,
++                        adv_estimator=self.config.algorithm.adv_estimator,
++                        gamma=self.config.algorithm.gamma,
++                        lam=self.config.algorithm.lam,
++                        num_repeat=self.config.actor_rollout_ref.rollout.n,
++                        norm_adv_by_std_in_grpo=norm_adv_by_std_in_grpo,
++                        config=self.config.algorithm,
++                    )
++
++                # update critic
++                if self.use_critic:
++                    with marked_timer("update_critic", timing_raw, "pink"):
++                        critic_output = self._update_critic(batch)
++                    critic_output_metrics = reduce_metrics(critic_output.meta_info["metrics"])
++                    metrics.update(critic_output_metrics)
++
++                # implement critic warmup
++                if self.config.trainer.critic_warmup <= self.global_steps:
++                    # update actor
++                    with marked_timer("update_actor", timing_raw, "red"):
++                        actor_output = self._update_actor(batch)
++
++                    # Check if ESI/training plan is close to expiration
++                    esi_close_to_expiration = should_save_ckpt_esi(
++                        max_steps_duration=self.max_steps_duration,
++                        redundant_time=self.config.trainer.esi_redundant_time,
++                    )
++                    if self.config.trainer.save_freq > 0 and (
++                        is_last_step
++                        or self.global_steps % self.config.trainer.save_freq == 0
++                        or esi_close_to_expiration
++                    ):
++                        if esi_close_to_expiration:
++                            print("Force saving checkpoint: ESI instance expiration approaching.")
++                        with marked_timer("save_checkpoint", timing_raw, "green"):
++                            self._save_checkpoint()
++
++                    with marked_timer("update_weights", timing_raw, "red"):
++                        self.checkpoint_manager.update_weights()
++                    actor_output_metrics = reduce_metrics(actor_output.meta_info["metrics"])
++                    metrics.update(actor_output_metrics)
++
++                # Log rollout generations if enabled
++                rollout_data_dir = self.config.trainer.get("rollout_data_dir", None)
++                if rollout_data_dir:
++                    dump_extras = {
++                        k: batch.non_tensor_batch[k]
++                        for k in (reward_extra_infos_dict or {})
++                        if k in batch.non_tensor_batch
++                    }
++                    if "score" in dump_extras:  # keep the base 'score' column = total reward incl. overlong penalty
++                        dump_extras["math_score"] = dump_extras.pop("score")
++                    dump_extras["uid"] = batch.non_tensor_batch["uid"]
++                    self._log_rollout_data(batch, dump_extras, timing_raw, rollout_data_dir)
++
++            # validate
++            if self.config.trainer.test_freq > 0 and (
++                is_last_step or self.global_steps % self.config.trainer.test_freq == 0
++            ):
++                with marked_timer("testing", timing_raw, "green"):
++                    val_metrics: dict = self._validate()
++                    if is_last_step:
++                        last_val_metrics = val_metrics
++                metrics.update(val_metrics)
++
++            with marked_timer("stop_profile", timing_raw):
++                next_step_profile = (
++                    self.global_steps + 1 in self.config.global_profiler.steps
++                    if self.config.global_profiler.steps is not None
++                    else False
++                )
++                self._stop_profiling(
++                    curr_step_profile and not next_step_profile
++                    if self.config.global_profiler.profile_continuous_steps
++                    else curr_step_profile
++                )
++                prev_step_profile = curr_step_profile
++                curr_step_profile = next_step_profile
++
++            steps_duration = timing_raw.get("step", 0)
++            self.max_steps_duration = max(self.max_steps_duration, steps_duration)
++
++            # collect metrics
++            metrics.update(compute_data_metrics(batch=batch, use_critic=self.use_critic))
++            metrics.update(compute_timing_metrics(batch=batch, timing_raw=timing_raw))
++            # TODO: implement actual tflpo and theoretical tflpo
++            n_gpus = self.resource_pool_manager.get_n_gpus()
++            metrics.update(compute_throughout_metrics(batch=batch, timing_raw=timing_raw, n_gpus=n_gpus))
++            timing_raw = defaultdict(float)  # clear timing
++            # ===== end of the verbatim part =====
++
++            metrics["train/num_gen_batches"] = len(step_res.rounds)
++            metrics.update(
++                stats.finalize(
++                    batch, surplus_tokens, len(step_res.surplus), self.global_steps, self.sched_policy.pending()
++                )
++            )
++            stats.reset()
++            batch = None
++
++            # TODO: make a canonical logger that supports various backend
++            logger.log(data=metrics, step=self.global_steps)
++
++            if is_last_step:
++                if hasattr(self.actor_rollout_wg, "async_calls_finalize_fn_exec"):
++                    self.actor_rollout_wg.async_calls_finalize_fn_exec(blocking=True)
++                pprint(f"Final validation metrics: {last_val_metrics}")
++                print(f"[sched] {self.sched_policy.pending()} prompts still pending at the end (deferred, never trained)")
++                progress_bar.close()
++                return
++
++            progress_bar.update(1)
++            self.global_steps += 1
++            self.gen_steps += 1
++
++    @staticmethod
++    def _sched_agent_timing(agent_metrics: list) -> dict:
++        """agent_loop/* timings over every request of the step (verl logs them per generate_sequences call)."""
++        if not agent_metrics:
++            return {}
++        out = {}
++        for key in ("generate_sequences", "compute_score", "num_preempted"):
++            vals = np.array([m.get(key, 0) or 0 for m in agent_metrics], dtype=float)
++            out[f"agent_loop/{key}/min"] = float(vals.min())
++            out[f"agent_loop/{key}/max"] = float(vals.max())
++            out[f"agent_loop/{key}/mean"] = float(vals.mean())
++        return out
+diff --git a/dapo/sched/vllm_server.py b/dapo/sched/vllm_server.py
+new file mode 100644
+index 0000000..24c87a5
+--- /dev/null
++++ b/dapo/sched/vllm_server.py
+@@ -0,0 +1,76 @@
++# Copyright 2026 the authors of "Beyond the Reward Curve"
++# Licensed under the Apache License, Version 2.0 (see LICENSE).
++"""vLLM server / replica for the Tail and Sorted schedulers: abort single requests by the request id we chose.
++
++verl's vLLMHttpServer.abort_request() looks requests up by vLLM's *internal* id (external id + random suffix), so it
++cannot find ours; AsyncLLM.abort(ids) with external ids can. sched_abort() calls it, remembers the ids (a request that
++reaches generate() after its abort returns at once with stop_reason "aborted" and no tokens) and repeats the abort a
++few times shortly after, for a request that was between admission and engine registration when the first abort ran.
++An aborted request comes back from generate() with the tokens it had decoded (vLLM's final output is cumulative) and
++stop_reason "aborted"; the trainer counts those tokens as attempted and never reuses them.
++
++Used only when SchedRayDAPOTrainer registers SchedvLLMReplica for "vllm"; sync runs keep the stock classes.
++"""
++
++import asyncio
++import logging
++
++import ray
++
++from verl.workers.rollout.replica import TokenOutput
++from verl.workers.rollout.vllm_rollout.vllm_async_server import vLLMHttpServer, vLLMReplica
++
++logger = logging.getLogger(__file__)
++
++# one Tail short round of p256 x n16 is 320 x 20 = 6400 requests; Sorted launches up to 4P x n at once
++SCHED_MAX_CONCURRENCY = 32768
++_REABORT_DELAYS_S = (0.05, 0.5, 2.0)
++
++
++class SchedvLLMHttpServer(vLLMHttpServer):
++    def __init__(self, *args, **kwargs):
++        super().__init__(*args, **kwargs)
++        self._sched_cancelled: set[str] = set()
++
++    async def generate(self, prompt_ids, sampling_params, request_id, *args, **kwargs) -> TokenOutput:
++        if request_id in self._sched_cancelled:
++            return TokenOutput(token_ids=[], stop_reason="aborted", extra_fields={"global_steps": self.global_steps})
++        return await super().generate(prompt_ids, sampling_params, request_id, *args, **kwargs)
++
++    async def sched_abort(self, request_ids: list[str]) -> int:
++        """Abort these requests (external ids); unknown or finished ids are a no-op in vLLM."""
++        if self.node_rank != 0 or not request_ids:
++            return 0
++        ids = list(request_ids)
++        self._sched_cancelled.update(ids)
++        await self.engine.abort(ids)
++        asyncio.get_running_loop().create_task(self._sched_reabort(ids))
++        return len(ids)
++
++    async def _sched_reabort(self, ids: list[str]):
++        for delay in _REABORT_DELAYS_S:
++            await asyncio.sleep(delay)
++            live = [i for i in ids if i in self.engine.output_processor.external_req_ids]
++            if live:
++                logger.warning(f"re-aborting {len(live)} request(s) that registered after their abort")
++                try:
++                    await self.engine.abort(live)
++                except Exception:  # engine asleep / shutting down: nothing left to abort
++                    logger.exception("re-abort failed")
++
++    async def sched_reset(self):
++        """Forget the ids of finished rounds (request ids are unique per round, this only bounds memory)."""
++        self._sched_cancelled.clear()
++
++    async def sched_inflight(self) -> int:
++        return len(self.engine.output_processor.request_states) if self.node_rank == 0 else 0
++
++
++class SchedvLLMReplica(vLLMReplica):
++    def __init__(self, *args, **kwargs):
++        super().__init__(*args, **kwargs)
++        self.server_class = ray.remote(SchedvLLMHttpServer)
++
++    @property
++    def max_concurrency(self) -> int:
++        return max(super().max_concurrency, SCHED_MAX_CONCURRENCY)

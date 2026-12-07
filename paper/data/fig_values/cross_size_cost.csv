@@ -1,0 +1,155 @@
+size,size_label,n_gpus,algo,scheduler,variant,n_runs,series,element,value
+0.6b,0.6B,1,grpo,sync,default,3,gen_s,bar segment: Generation + reward,71.0362
+0.6b,0.6B,1,grpo,sync,default,3,train_s,bar segment: Training / log-probability,94.3804
+0.6b,0.6B,1,grpo,sync,default,3,other_s,bar segment: Other / weight transfer,2.65937
+0.6b,0.6B,1,grpo,sync,default,3,sec_per_step,bar total (seed mean),168.076
+0.6b,0.6B,1,grpo,sync,default,3,sec_per_step_sd,error bar (3-seed SD),4.3373
+0.6b,0.6B,1,grpo,sync,default,3,train_share_pct,text above Sync bar (seed mean of per-run share),56.1409
+0.6b,0.6B,1,grpo,sync,default,3,train_share_of_means_pct,not plotted: train_s / sec_per_step of seed means,56.1534
+0.6b,0.6B,1,grpo,tail,default,3,gen_s,bar segment: Generation + reward,101.233
+0.6b,0.6B,1,grpo,tail,default,3,train_s,bar segment: Training / log-probability,92.2691
+0.6b,0.6B,1,grpo,tail,default,3,other_s,bar segment: Other / weight transfer,2.3007
+0.6b,0.6B,1,grpo,tail,default,3,sec_per_step,bar total (seed mean),195.803
+0.6b,0.6B,1,grpo,tail,default,3,sec_per_step_sd,error bar (3-seed SD),7.02418
+0.6b,0.6B,1,grpo,sorted,default,3,gen_s,bar segment: Generation + reward,103.52
+0.6b,0.6B,1,grpo,sorted,default,3,train_s,bar segment: Training / log-probability,96.7521
+0.6b,0.6B,1,grpo,sorted,default,3,other_s,bar segment: Other / weight transfer,2.2919
+0.6b,0.6B,1,grpo,sorted,default,3,sec_per_step,bar total (seed mean),202.564
+0.6b,0.6B,1,grpo,sorted,default,3,sec_per_step_sd,error bar (3-seed SD),1.02611
+0.6b,0.6B,1,ppo,sync,default,3,gen_s,bar segment: Generation + reward,65.3723
+0.6b,0.6B,1,ppo,sync,default,3,train_s,bar segment: Training / log-probability,169.103
+0.6b,0.6B,1,ppo,sync,default,3,other_s,bar segment: Other / weight transfer,2.51337
+0.6b,0.6B,1,ppo,sync,default,3,sec_per_step,bar total (seed mean),236.988
+0.6b,0.6B,1,ppo,sync,default,3,sec_per_step_sd,error bar (3-seed SD),5.48285
+0.6b,0.6B,1,ppo,sync,default,3,train_share_pct,text above Sync bar (seed mean of per-run share),71.3595
+0.6b,0.6B,1,ppo,sync,default,3,train_share_of_means_pct,not plotted: train_s / sec_per_step of seed means,71.3548
+0.6b,0.6B,1,ppo,tail,default,3,gen_s,bar segment: Generation + reward,79.4718
+0.6b,0.6B,1,ppo,tail,default,3,train_s,bar segment: Training / log-probability,155.101
+0.6b,0.6B,1,ppo,tail,default,3,other_s,bar segment: Other / weight transfer,2.30017
+0.6b,0.6B,1,ppo,tail,default,3,sec_per_step,bar total (seed mean),236.873
+0.6b,0.6B,1,ppo,tail,default,3,sec_per_step_sd,error bar (3-seed SD),6.40709
+0.6b,0.6B,1,ppo,sorted,default,3,gen_s,bar segment: Generation + reward,87.7462
+0.6b,0.6B,1,ppo,sorted,default,3,train_s,bar segment: Training / log-probability,161.739
+0.6b,0.6B,1,ppo,sorted,default,3,other_s,bar segment: Other / weight transfer,2.34383
+0.6b,0.6B,1,ppo,sorted,default,3,sec_per_step,bar total (seed mean),251.829
+0.6b,0.6B,1,ppo,sorted,default,3,sec_per_step_sd,error bar (3-seed SD),7.64595
+0.6b,0.6B,1,dapo,sync,default,3,gen_s,bar segment: Generation + reward,129.605
+0.6b,0.6B,1,dapo,sync,default,3,train_s,bar segment: Training / log-probability,81.4758
+0.6b,0.6B,1,dapo,sync,default,3,other_s,bar segment: Other / weight transfer,3.00023
+0.6b,0.6B,1,dapo,sync,default,3,sec_per_step,bar total (seed mean),214.081
+0.6b,0.6B,1,dapo,sync,default,3,sec_per_step_sd,error bar (3-seed SD),2.73511
+0.6b,0.6B,1,dapo,sync,default,3,train_share_pct,text above Sync bar (seed mean of per-run share),38.0633
+0.6b,0.6B,1,dapo,sync,default,3,train_share_of_means_pct,not plotted: train_s / sec_per_step of seed means,38.0584
+0.6b,0.6B,1,dapo,tail,default,3,gen_s,bar segment: Generation + reward,195.88
+0.6b,0.6B,1,dapo,tail,default,3,train_s,bar segment: Training / log-probability,81.4327
+0.6b,0.6B,1,dapo,tail,default,3,other_s,bar segment: Other / weight transfer,2.4126
+0.6b,0.6B,1,dapo,tail,default,3,sec_per_step,bar total (seed mean),279.725
+0.6b,0.6B,1,dapo,tail,default,3,sec_per_step_sd,error bar (3-seed SD),6.29144
+0.6b,0.6B,1,dapo,sorted,default,3,gen_s,bar segment: Generation + reward,149.473
+0.6b,0.6B,1,dapo,sorted,default,3,train_s,bar segment: Training / log-probability,81.1232
+0.6b,0.6B,1,dapo,sorted,default,3,other_s,bar segment: Other / weight transfer,2.36177
+0.6b,0.6B,1,dapo,sorted,default,3,sec_per_step,bar total (seed mean),232.958
+0.6b,0.6B,1,dapo,sorted,default,3,sec_per_step_sd,error bar (3-seed SD),3.56364
+1.7b,1.7B,1,grpo,sync,default,3,gen_s,bar segment: Generation + reward,64.9274
+1.7b,1.7B,1,grpo,sync,default,3,train_s,bar segment: Training / log-probability,136.687
+1.7b,1.7B,1,grpo,sync,default,3,other_s,bar segment: Other / weight transfer,3.8616
+1.7b,1.7B,1,grpo,sync,default,3,sec_per_step,bar total (seed mean),205.476
+1.7b,1.7B,1,grpo,sync,default,3,sec_per_step_sd,error bar (3-seed SD),3.64602
+1.7b,1.7B,1,grpo,sync,default,3,train_share_pct,text above Sync bar (seed mean of per-run share),66.5259
+1.7b,1.7B,1,grpo,sync,default,3,train_share_of_means_pct,not plotted: train_s / sec_per_step of seed means,66.5221
+1.7b,1.7B,1,grpo,tail,default,3,gen_s,bar segment: Generation + reward,77.593
+1.7b,1.7B,1,grpo,tail,default,3,train_s,bar segment: Training / log-probability,130.249
+1.7b,1.7B,1,grpo,tail,default,3,other_s,bar segment: Other / weight transfer,3.90003
+1.7b,1.7B,1,grpo,tail,default,3,sec_per_step,bar total (seed mean),211.742
+1.7b,1.7B,1,grpo,tail,default,3,sec_per_step_sd,error bar (3-seed SD),2.38966
+1.7b,1.7B,1,grpo,sorted,default,3,gen_s,bar segment: Generation + reward,88.3182
+1.7b,1.7B,1,grpo,sorted,default,3,train_s,bar segment: Training / log-probability,134.558
+1.7b,1.7B,1,grpo,sorted,default,3,other_s,bar segment: Other / weight transfer,3.90143
+1.7b,1.7B,1,grpo,sorted,default,3,sec_per_step,bar total (seed mean),226.778
+1.7b,1.7B,1,grpo,sorted,default,3,sec_per_step_sd,error bar (3-seed SD),3.48535
+1.7b,1.7B,1,ppo,sync,default,3,gen_s,bar segment: Generation + reward,60.306
+1.7b,1.7B,1,ppo,sync,default,3,train_s,bar segment: Training / log-probability,263.468
+1.7b,1.7B,1,ppo,sync,default,3,other_s,bar segment: Other / weight transfer,3.86097
+1.7b,1.7B,1,ppo,sync,default,3,sec_per_step,bar total (seed mean),327.635
+1.7b,1.7B,1,ppo,sync,default,3,sec_per_step_sd,error bar (3-seed SD),28.7232
+1.7b,1.7B,1,ppo,sync,default,3,train_share_pct,text above Sync bar (seed mean of per-run share),80.3063
+1.7b,1.7B,1,ppo,sync,default,3,train_share_of_means_pct,not plotted: train_s / sec_per_step of seed means,80.4151
+1.7b,1.7B,1,ppo,tail,default,3,gen_s,bar segment: Generation + reward,67.971
+1.7b,1.7B,1,ppo,tail,default,3,train_s,bar segment: Training / log-probability,221.679
+1.7b,1.7B,1,ppo,tail,default,3,other_s,bar segment: Other / weight transfer,3.7323
+1.7b,1.7B,1,ppo,tail,default,3,sec_per_step,bar total (seed mean),293.382
+1.7b,1.7B,1,ppo,tail,default,3,sec_per_step_sd,error bar (3-seed SD),0.762362
+1.7b,1.7B,1,ppo,sorted,default,3,gen_s,bar segment: Generation + reward,82.7062
+1.7b,1.7B,1,ppo,sorted,default,3,train_s,bar segment: Training / log-probability,246.93
+1.7b,1.7B,1,ppo,sorted,default,3,other_s,bar segment: Other / weight transfer,3.79617
+1.7b,1.7B,1,ppo,sorted,default,3,sec_per_step,bar total (seed mean),333.432
+1.7b,1.7B,1,ppo,sorted,default,3,sec_per_step_sd,error bar (3-seed SD),5.03584
+1.7b,1.7B,1,dapo,sync,default,3,gen_s,bar segment: Generation + reward,153.005
+1.7b,1.7B,1,dapo,sync,default,3,train_s,bar segment: Training / log-probability,146.564
+1.7b,1.7B,1,dapo,sync,default,3,other_s,bar segment: Other / weight transfer,4.05167
+1.7b,1.7B,1,dapo,sync,default,3,sec_per_step,bar total (seed mean),303.621
+1.7b,1.7B,1,dapo,sync,default,3,sec_per_step_sd,error bar (3-seed SD),15.3962
+1.7b,1.7B,1,dapo,sync,default,3,train_share_pct,text above Sync bar (seed mean of per-run share),48.2644
+1.7b,1.7B,1,dapo,sync,default,3,train_share_of_means_pct,not plotted: train_s / sec_per_step of seed means,48.2721
+1.7b,1.7B,1,dapo,tail,default,3,gen_s,bar segment: Generation + reward,196.677
+1.7b,1.7B,1,dapo,tail,default,3,train_s,bar segment: Training / log-probability,138.399
+1.7b,1.7B,1,dapo,tail,default,3,other_s,bar segment: Other / weight transfer,3.81933
+1.7b,1.7B,1,dapo,tail,default,3,sec_per_step,bar total (seed mean),338.896
+1.7b,1.7B,1,dapo,tail,default,3,sec_per_step_sd,error bar (3-seed SD),11.0925
+1.7b,1.7B,1,dapo,sorted,default,3,gen_s,bar segment: Generation + reward,146.721
+1.7b,1.7B,1,dapo,sorted,default,3,train_s,bar segment: Training / log-probability,139.382
+1.7b,1.7B,1,dapo,sorted,default,3,other_s,bar segment: Other / weight transfer,3.708
+1.7b,1.7B,1,dapo,sorted,default,3,sec_per_step,bar total (seed mean),289.811
+1.7b,1.7B,1,dapo,sorted,default,3,sec_per_step_sd,error bar (3-seed SD),3.57638
+4b,4B,2,grpo,sync,default,3,gen_s,bar segment: Generation + reward,60.8545
+4b,4B,2,grpo,sync,default,3,train_s,bar segment: Training / log-probability,198.567
+4b,4B,2,grpo,sync,default,3,other_s,bar segment: Other / weight transfer,6.16987
+4b,4B,2,grpo,sync,default,3,sec_per_step,bar total (seed mean),265.591
+4b,4B,2,grpo,sync,default,3,sec_per_step_sd,error bar (3-seed SD),6.64184
+4b,4B,2,grpo,sync,default,3,train_share_pct,text above Sync bar (seed mean of per-run share),74.7671
+4b,4B,2,grpo,sync,default,3,train_share_of_means_pct,not plotted: train_s / sec_per_step of seed means,74.7641
+4b,4B,2,grpo,tail,default,3,gen_s,bar segment: Generation + reward,74.9563
+4b,4B,2,grpo,tail,default,3,train_s,bar segment: Training / log-probability,187.774
+4b,4B,2,grpo,tail,default,3,other_s,bar segment: Other / weight transfer,6.236
+4b,4B,2,grpo,tail,default,3,sec_per_step,bar total (seed mean),268.966
+4b,4B,2,grpo,tail,default,3,sec_per_step_sd,error bar (3-seed SD),1.38892
+4b,4B,2,grpo,sorted,default,3,gen_s,bar segment: Generation + reward,89.1714
+4b,4B,2,grpo,sorted,default,3,train_s,bar segment: Training / log-probability,199.339
+4b,4B,2,grpo,sorted,default,3,other_s,bar segment: Other / weight transfer,6.27423
+4b,4B,2,grpo,sorted,default,3,sec_per_step,bar total (seed mean),294.785
+4b,4B,2,grpo,sorted,default,3,sec_per_step_sd,error bar (3-seed SD),6.83584
+4b,4B,2,ppo,sync,default,3,gen_s,bar segment: Generation + reward,58.6809
+4b,4B,2,ppo,sync,default,3,train_s,bar segment: Training / log-probability,348.811
+4b,4B,2,ppo,sync,default,3,other_s,bar segment: Other / weight transfer,6.22007
+4b,4B,2,ppo,sync,default,3,sec_per_step,bar total (seed mean),413.712
+4b,4B,2,ppo,sync,default,3,sec_per_step_sd,error bar (3-seed SD),6.02254
+4b,4B,2,ppo,sync,default,3,train_share_pct,text above Sync bar (seed mean of per-run share),84.3146
+4b,4B,2,ppo,sync,default,3,train_share_of_means_pct,not plotted: train_s / sec_per_step of seed means,84.3125
+4b,4B,2,ppo,tail,default,3,gen_s,bar segment: Generation + reward,67.7175
+4b,4B,2,ppo,tail,default,3,train_s,bar segment: Training / log-probability,317.066
+4b,4B,2,ppo,tail,default,3,other_s,bar segment: Other / weight transfer,5.9475
+4b,4B,2,ppo,tail,default,3,sec_per_step,bar total (seed mean),390.732
+4b,4B,2,ppo,tail,default,3,sec_per_step_sd,error bar (3-seed SD),3.28925
+4b,4B,2,ppo,sorted,default,3,gen_s,bar segment: Generation + reward,84.0943
+4b,4B,2,ppo,sorted,default,3,train_s,bar segment: Training / log-probability,346.693
+4b,4B,2,ppo,sorted,default,3,other_s,bar segment: Other / weight transfer,6.26633
+4b,4B,2,ppo,sorted,default,3,sec_per_step,bar total (seed mean),437.054
+4b,4B,2,ppo,sorted,default,3,sec_per_step_sd,error bar (3-seed SD),7.06288
+4b,4B,2,dapo,sync,default,3,gen_s,bar segment: Generation + reward,184.731
+4b,4B,2,dapo,sync,default,3,train_s,bar segment: Training / log-probability,235.492
+4b,4B,2,dapo,sync,default,3,other_s,bar segment: Other / weight transfer,6.26367
+4b,4B,2,dapo,sync,default,3,sec_per_step,bar total (seed mean),426.487
+4b,4B,2,dapo,sync,default,3,sec_per_step_sd,error bar (3-seed SD),3.04171
+4b,4B,2,dapo,sync,default,3,train_share_pct,text above Sync bar (seed mean of per-run share),55.2171
+4b,4B,2,dapo,sync,default,3,train_share_of_means_pct,not plotted: train_s / sec_per_step of seed means,55.2167
+4b,4B,2,dapo,tail,default,3,gen_s,bar segment: Generation + reward,241.225
+4b,4B,2,dapo,tail,default,3,train_s,bar segment: Training / log-probability,234.722
+4b,4B,2,dapo,tail,default,3,other_s,bar segment: Other / weight transfer,6.19533
+4b,4B,2,dapo,tail,default,3,sec_per_step,bar total (seed mean),482.143
+4b,4B,2,dapo,tail,default,3,sec_per_step_sd,error bar (3-seed SD),1.84176
+4b,4B,2,dapo,sorted,default,3,gen_s,bar segment: Generation + reward,178.424
+4b,4B,2,dapo,sorted,default,3,train_s,bar segment: Training / log-probability,233.928
+4b,4B,2,dapo,sorted,default,3,other_s,bar segment: Other / weight transfer,6.105
+4b,4B,2,dapo,sorted,default,3,sec_per_step,bar total (seed mean),418.457
+4b,4B,2,dapo,sorted,default,3,sec_per_step_sd,error bar (3-seed SD),5.82798
+4b,4B,2,dapo-vs-ppo,sync,default,3,sec_per_step_difference,note in the 4B panel (DAPO Sync - PPO Sync),12.775
