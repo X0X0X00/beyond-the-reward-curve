@@ -302,11 +302,7 @@ def build_live(root, progress, frozen, live):
                                     fmt(num(r.get('req_idle')), 100), fmt(num(r.get('discard')), 100), fmt(val50_2k(r), 100), own,
                                     fmt(num(r.get('val100')), 100), fmt(num(r.get('math500')), 100), fmt(num(r.get('gpu_h_total'))),
                                     ]) + r' \\')
-        caption = ('Completed 1.7B and 4B original runs that passed data checks. Seconds per update, request idle, and discarded '
-                   'response work use the first-50 window; accuracies and idle are percentages. Val@50, 2K is greedy validation at update 50 with a '
-                   '2,048-token budget (for response-limit runs, the offline re-validation); Val@50, own limit is the '
-                   'online value at the run\\textquotesingle s training limit. GPU-h is recorded total GPU-hours. Sweeps stop at update 50 and have no '
-                   'Val@100 or MATH-500 (dash).')
+        caption = ('Completed 1.7B and 4B original runs that passed data checks. Seconds per update, request idle, and discarded response work use the first-50 window, with accuracies and idle in percent. Val@50, 2K is greedy validation at update 50 with a 2,048 token budget, using offline re-validation for response limit runs. Val@50, own limit is the online value at the run\\textquotesingle s training limit. GPU-h is recorded total GPU-hours. Sweeps stop at update 50, so a dash marks missing Val@100 and MATH-500 values.')
         lines = [r'\section{Formal-Run Results at 1.7B and 4B}\label{app:live}',
                  f'Table~\\ref{{tab:live}} lists the {len(runs)} completed 1.7B and 4B original runs that passed data checks; '
                  'cross-size scores are in Section~\\ref{sec:prospective} and Table~\\ref{tab:q3}.']
@@ -373,7 +369,7 @@ def build(root):
     lines += [r'\bottomrule', r'\end{tabular}']
     write(tables / 'size_quality.tex', lines)
 
-    # (2b) Update-50 sweep quality by size: mean [min, max] over the nine algorithm-schedule
+    # (2b) Update-50 sweep quality by size: mean (min--max) over the nine algorithm-schedule
     # pairs at the 2K budget; a larger-size cell needs all nine pairs.
     lines = [r'\begin{tabular}{l' + 'l' * len(SIZES) + '}', r'\toprule Workload & ' + ' & '.join(z.upper() for z in SIZES) + r' \\', r'\midrule']
     for v in V:
@@ -386,7 +382,7 @@ def build(root):
             if any(x is None for x in vals):
                 cells.append(DASH)
             else:
-                cells.append(f'{100 * sum(vals) / len(vals):.1f} [{100 * min(vals):.1f}, {100 * max(vals):.1f}]')
+                cells.append(f'{100 * sum(vals) / len(vals):.1f} ({100 * min(vals):.1f}--{100 * max(vals):.1f})')
         lines.append(' & '.join([VN[v]] + cells) + r' \\')
     lines += [r'\bottomrule', r'\end{tabular}']
     write(tables / 'size_sweep_quality.tex', lines)
@@ -441,20 +437,13 @@ def build(root):
                     cells += [fmt(pred(frozen, z, a, s, v, 'sec')), fmt(pred(frozen, z, a, s, v, 'linear')),
                               fmt(measured(live[z], a, s, v, 'sec_per_step'), paren=True)]
                 rows.append(' & '.join([a.upper(), SN[s], VN[v]] + cells) + r' \\')
-    lines = longtable('lll' + 'r' * (1 + 3 * len(LARGER)), 'Seconds per update for all 63 configurations (first-50 window). Default cells are mean (SD) over three seeds; '
-                      'sweeps are single runs. Forecast cells come only from hash-verified forecast artifacts (1.7B: frozen before '
-                      'measurement; 4B: fitted on 0.6B and 1.7B); default measured cells need all three seeds. '
-                      'A dash means not forecast (4B Linear: GRPO and DAPO Sync only).',
+    lines = longtable('lll' + 'r' * (1 + 3 * len(LARGER)), 'Seconds per update for all 63 configurations in the first-50 window. Default cells show mean and SD, and sweeps are single runs. Forecast cells come only from forecast artifacts verified by hash. The 1.7B forecast was frozen before measurement, and the 4B forecast was fitted on 0.6B and 1.7B. A dash means no forecast. At 4B, Linear covers GRPO and DAPO Sync only.',
                       'tab:sizeconfigs', header(groups, first), rows, sep='2pt') + ['']
     groups = [('0.6B', ['Meas.'])] + [(z.upper(), ['Pred.', 'Meas.']) for z in LARGER]
     for mkey, pkey, scale, caption, label in (
-            ('req_idle', 'idle', 100, 'Request idle (\\%, Eq.~\\ref{eq:idle}, first-50 window) for all 63 configurations: the primary idle '
-             'forecast (Pred.; frozen at 1.7B; none at 4B) beside measurements. Default cells are mean (SD) over three seeds; '
-             'sweeps are single runs. A dash means not forecast (4B).',
+            ('req_idle', 'idle', 100, 'Request idle in percent, defined by Eq.~\\ref{eq:idle}, over the first-50 window for all 63 configurations. Pred.\\ is the primary idle forecast, frozen at 1.7B, shown beside measurements. Default cells show mean and SD, and sweeps are single runs. There is no idle forecast at 4B, so a dash marks those cells.',
              'tab:sizeconfigs2'),
-            ('train_alloc_peak_gib', 'train_alloc', 1, 'Training allocator peak (GiB, whole run), the primary memory forecast (4B: fitted on 0.6B and 1.7B), for all 63 '
-             'configurations. Default cells are mean (SD) over three seeds; sweeps are single runs. '
-             'A dash means not forecast (4B: GRPO and DAPO Sync only).',
+            ('train_alloc_peak_gib', 'train_alloc', 1, 'Training allocator peak in GiB over the whole run for all 63 configurations, with the primary memory forecast. Default cells show mean and SD, and sweeps are single runs. The 4B forecast was fitted on 0.6B and 1.7B and covers GRPO and DAPO Sync only, so a dash marks the other 4B cells.',
              'tab:sizeconfigs3')):
         rows = []
         for a in A:

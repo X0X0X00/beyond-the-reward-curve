@@ -290,7 +290,7 @@ for j,(k,label) in enumerate([('idle','Request idle (%)'),('discard','Discarded 
     axs[j].set_xticks(range(3),[a.upper() for a in A]);axs[j].set_ylabel(label);axs[j].set_ylim(0,85 if j else 65);axs[j].grid(axis='y',alpha=.18);axs[j].set_axisbelow(True)
 axs[0].legend(ncol=3,frameon=False,fontsize=8,loc='upper left');fig.tight_layout(w_pad=2);save(fig,'idle_work')
 
-# ------------------------------------------------------- held-out validation
+# ------------------------------------------------------- validation (one configuration left out at a time)
 cvrows=[]
 for a in A:
     for s in S:
@@ -390,7 +390,7 @@ for k,label in [('d_att_resp','Attempted response tokens, $\\Delta R_{\\mathrm{a
                 ('d_work_pred','Work-predicted time, $\\Delta\\hat t$'),('d_norm','Work-normalized time, $\\Delta(t/\\hat t)$')]:
     z=rstats[k];rows.append(f'{label} & {signed(100*z["min"],2)} & {signed(100*z["max"],2)} & {signed(100*z["mean"],2)} & {100*z["mean_abs"]:.2f} & {100*z["rms"]:.2f}')
 rows.append(r'\midrule In-sample $t/\hat t-1$, 81 originals & '+f'{signed(100*insample["min"],2)} & {signed(100*insample["max"],2)} & {signed(100*insample["mean"],2)} & {100*insample["mean_abs"]:.2f} & {100*insample["rms"]:.2f}')
-rows.append(f'Held-out APE, 63 cells (Table~\\ref{{tab:cv}}) & & {100*cv.ape.max():.2f} & & {100*cv.ape.mean():.2f} & ')
+rows.append(f'Validation APE, 63 cells (Table~\\ref{{tab:cv}}) & & {100*cv.ape.max():.2f} & & {100*cv.ape.mean():.2f} & ')
 tab('retiming_summary.tex','lrrrrr',r'Quantity (rerun vs.\ original, \%) & Min & Max & Mean & Mean $|\cdot|$ & RMS',rows)
 lines=[r'{\footnotesize',r'\begin{longtable}{llrrrrrrrr}',
        r'\caption{All 21 same-seed re-timing pairs (0.6B, updates 1--50, same selection rules). Change columns are rerun/original $-1$ in percent: attempted response tokens, measured time $t$, time $\hat t$ predicted by the fitted functions from each run\textquotesingle s own work, and the work-normalized ratio $t/\hat t$. Concurrency is the mean number of our jobs on the node. *Original carries a foreign-process flag.}\label{tab:retiming}\\',
@@ -409,7 +409,7 @@ for k,label,color,mk,z,hollow in [('d_work_pred','Work-predicted $\\Delta\\hat t
                facecolors='none' if hollow else color,edgecolors=color)
 for i,(_,x) in enumerate(rt.iterrows()):
     ax.plot([100*x.d_time,100*x.d_work_pred],[i,i],color='#B0B0B0',lw=.8,zorder=1)
-ax.axvline(0,color='gray',lw=.8);ax.axvspan(-100*cv.ape.mean(),100*cv.ape.mean(),color='#EDAD5D',alpha=.15,lw=0,label='$\\pm$ held-out MAPE (3.45%)')
+ax.axvline(0,color='gray',lw=.8);ax.axvspan(-100*cv.ape.mean(),100*cv.ape.mean(),color='#EDAD5D',alpha=.15,lw=0,label='$\\pm$ validation MAPE (3.45%)')
 ax.set_yticks(yy,[run_label(x.original)+' '+x.rerun.rsplit('-',1)[1].replace('rerun','r') for _,x in rt.iterrows()],fontsize=8);ax.invert_yaxis()
 ax.set_xlabel('Rerun vs. original (%)');ax.grid(axis='x',alpha=.18);ax.legend(frameon=False,fontsize=8,loc='lower center',bbox_to_anchor=(.5,1.0),ncol=4)
 save(fig,'retiming')
@@ -420,7 +420,7 @@ for a in A:
     for s in S:
         cells=[a.upper(),SN[s]]
         d=r[(r.algo==a)&(r.scheduler==s)&(r.category=='core')]
-        cells.append(f'{pct(r.loc[f"0.6b-{a}-{s}-s1","val_acc_step50"])} [{pct(d.val_acc_step50.min())}, {pct(d.val_acc_step50.max())}]')
+        cells.append(f'{pct(r.loc[f"0.6b-{a}-{s}-s1","val_acc_step50"])} ({pct(d.val_acc_step50.min())}--{pct(d.val_acc_step50.max())})')
         for v in V[1:]:
             q=r.loc[f'0.6b-{a}-{s}-{v}']
             cells.append(f'{pct(q.val2k_step50)} ({pct(q.val_acc_step50)})' if v in ('len1k','len4k') else pct(q.val_acc_step50))
@@ -429,7 +429,7 @@ tab('sweep_quality.tex','lllllllll',r'Algorithm & Schedule & Default & L=1K & L=
 
 # ------------------------------------------------------------- all formal runs
 head=r'\toprule Algorithm & Schedule & Variant & Steps & s/update & Att.\ ktok & Fresh & GPU-h & Val@50, 2K & Val@50, own & MATH-500 \\ \midrule'
-lines=[r'{\setlength{\tabcolsep}{4pt}',r'\begin{longtable}{lllrrrrrrrr}',r'\caption{All 81 completed formal runs; accuracies in percent. Steps are valid first-50 steps; seconds per update and attempted response tokens per update (thousands) use the matched first-50 window. Fresh is new prompts drawn per update (whole run); GPU-h is recorded total GPU-hours, including evaluation, checkpointing, and failed attempts, so quality can be read against realized cost. Val@50, 2K is greedy validation at update 50 with a 2,048-token decoding budget: online for all runs trained at the 2K limit and an offline re-validation of the update-50 checkpoint for the 18 response-limit runs, whose online value at their own limit is shown separately. MATH-500 is evaluated only for core runs at update 100. Core seeds are separate rows; sweeps use seed 1.}\label{tab:allruns}\\',
+lines=[r'{\setlength{\tabcolsep}{4pt}',r'\begin{longtable}{lllrrrrrrrr}',r'\caption{All 81 completed formal runs, with accuracies in percent. Steps are valid first-50 steps. Seconds per update and attempted response tokens per update in thousands use the matched first-50 window. Fresh is new prompts drawn per update over the whole run, and GPU-h is recorded total GPU-hours, including evaluation, checkpointing, and failed attempts. Val@50, 2K is greedy validation at update 50 with a 2,048 token budget. It is online for runs trained at the 2K limit and an offline re-validation of the checkpoint at update 50 for the 18 response limit runs, whose online values at their own limit appear separately. MATH-500 is evaluated only for core runs at update 100.}\label{tab:allruns}\\',
        head+r'\endfirsthead',head+r'\endhead',r'\bottomrule\endfoot']
 for a in A:
     for s in S:

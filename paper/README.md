@@ -1,6 +1,6 @@
 # Paper data and scripts
 
-This folder rebuilds the paper's generated tables (`tables/*.tex`) and figures (`figures/*.pdf`) from the measured per-run data in `data/`. It runs offline on a CPU; no GPU, network access or training outputs are needed. The paper's appendix (Table "Files") summarizes the main data files. The dedicated-GPU ablation (`tables/ablation_pairs.tex`, `tables/ablation_summary.tex`, `figures/ablation_dedicated.pdf`) is included as built; its inputs are not in `data/`.
+This folder rebuilds the paper's generated tables (`tables/*.tex`) and figures (`figures/*.pdf`) from the measured per-run data in `data/`. It runs offline on a CPU; no GPU, network access or training outputs are needed. The paper's appendix (Table "Files") summarizes the main data files. The dedicated-GPU ablation (`tables/ablation_pairs.tex`, `tables/ablation_summary.tex`, `figures/ablation_dedicated.pdf`) is rebuilt from `data/ablation_dedicated_pairs.csv` and `data/ablation_dedicated.json`. These come from `scripts/ablation_dedicated.py`, which also needs the per-step logs of the 12 dedicated-GPU runs; those logs are not bundled. The idle-removal bound (`figures/idle_upper_bound.pdf` and its table) is rebuilt from `data/idle_bound_runs.json`.
 
 ## Environment
 
@@ -25,6 +25,11 @@ python -I -B scripts/fig_idle_vs_speedup.py        # figures/idle_vs_speedup.pdf
 python -I -B scripts/fig_forecast_vs_measured.py   # figures/forecast_vs_measured.pdf
 python -I -B scripts/fig_cross_size_cost.py        # figures/cross_size_cost.pdf
 python -I -B scripts/fig_forecast_phase_error.py   # figures/forecast_phase_error.pdf
+
+python -I scripts/fig_ablation_dedicated.py --pairs data/ablation_dedicated_pairs.csv --summary data/ablation_dedicated.json --out .
+                                                   # figures/ablation_dedicated.pdf, tables/ablation_*.tex
+python -I scripts/fig_idle_bound.py data/idle_bound_runs.json figures
+                                                   # figures/idle_upper_bound.pdf and the rows of the idle-bound table
 ```
 
 The `fig_*.py` scripts share `scripts/fig_style.py` (style, colours and hash-checked loaders) and also write every plotted value to `data/fig_values/<name>.csv`. With the pinned versions, a rebuild reproduces the tables byte for byte and the figures visually (figure PDFs carry no creation date; their bytes can still differ across platforms).

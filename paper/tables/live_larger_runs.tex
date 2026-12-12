@@ -2,7 +2,7 @@
 Table~\ref{tab:live} lists the 162 completed 1.7B and 4B original runs that passed data checks; cross-size scores are in Section~\ref{sec:prospective} and Table~\ref{tab:q3}.
 {\footnotesize\setlength{\tabcolsep}{3pt}
 \begin{longtable}{llrrrrrrrr}
-\caption{Completed 1.7B and 4B original runs that passed data checks. Seconds per update, request idle, and discarded response work use the first-50 window; accuracies and idle are percentages. Val@50, 2K is greedy validation at update 50 with a 2,048-token budget (for response-limit runs, the offline re-validation); Val@50, own limit is the online value at the run\textquotesingle s training limit. GPU-h is recorded total GPU-hours. Sweeps stop at update 50 and have no Val@100 or MATH-500 (dash).}\label{tab:live}\\
+\caption{Completed 1.7B and 4B original runs that passed data checks. Seconds per update, request idle, and discarded response work use the first-50 window, with accuracies and idle in percent. Val@50, 2K is greedy validation at update 50 with a 2,048 token budget, using offline re-validation for response limit runs. Val@50, own limit is the online value at the run\textquotesingle s training limit. GPU-h is recorded total GPU-hours. Sweeps stop at update 50, so a dash marks missing Val@100 and MATH-500 values.}\label{tab:live}\\
 \toprule
 Model & Configuration & s/update & Idle & Discarded & Val@50, 2K & Val@50, own limit & Val@100 & MATH-500 & GPU-h \\
 \midrule\endfirsthead
