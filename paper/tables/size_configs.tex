@@ -1,6 +1,6 @@
 {\footnotesize\setlength{\tabcolsep}{2pt}
 \begin{longtable}{lllrrrrrrr}
-\caption{Seconds per update for all 63 configurations (first-50 window). Default cells are mean (SD) over three seeds; sweeps are single runs. Forecast cells come only from hash-verified forecast artifacts (1.7B: frozen before measurement; 4B: fitted on 0.6B and 1.7B); default measured cells need all three seeds. A dash means not forecast (4B Linear: GRPO and DAPO Sync only).}\label{tab:sizeconfigs}\\
+\caption{Seconds per update for all 63 configurations in the first-50 window. Default cells show mean and SD, and sweeps are single runs. Forecast cells come only from forecast artifacts verified by hash. The 1.7B forecast was frozen before measurement, and the 4B forecast was fitted on 0.6B and 1.7B. A dash means no forecast. At 4B, Linear covers GRPO and DAPO Sync only.}\label{tab:sizeconfigs}\\
 \toprule
  &  &  & 0.6B & \multicolumn{3}{c}{1.7B} & \multicolumn{3}{c}{4B} \\
 \cmidrule(lr){4-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
@@ -79,7 +79,7 @@ DAPO & Sorted & P=256 & 432.1 & 1242.0 & 1247.4 & 617.4 & 717.1 & -- & 820.7 \\
 
 {\footnotesize\setlength{\tabcolsep}{5pt}
 \begin{longtable}{lllrrrrr}
-\caption{Request idle (\%, Eq.~\ref{eq:idle}, first-50 window) for all 63 configurations: the primary idle forecast (Pred.; frozen at 1.7B; none at 4B) beside measurements. Default cells are mean (SD) over three seeds; sweeps are single runs. A dash means not forecast (4B).}\label{tab:sizeconfigs2}\\
+\caption{Request idle in percent, defined by Eq.~\ref{eq:idle}, over the first-50 window for all 63 configurations. Pred.\ is the primary idle forecast, frozen at 1.7B, shown beside measurements. Default cells show mean and SD, and sweeps are single runs. There is no idle forecast at 4B, so a dash marks those cells.}\label{tab:sizeconfigs2}\\
 \toprule
  &  &  & 0.6B & \multicolumn{2}{c}{1.7B} & \multicolumn{2}{c}{4B} \\
 \cmidrule(lr){4-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
@@ -158,7 +158,7 @@ DAPO & Sorted & P=256 & 34.1 & 46.0 & 35.0 & -- & 40.3 \\
 
 {\footnotesize\setlength{\tabcolsep}{5pt}
 \begin{longtable}{lllrrrrr}
-\caption{Training allocator peak (GiB, whole run), the primary memory forecast (4B: fitted on 0.6B and 1.7B), for all 63 configurations. Default cells are mean (SD) over three seeds; sweeps are single runs. A dash means not forecast (4B: GRPO and DAPO Sync only).}\label{tab:sizeconfigs3}\\
+\caption{Training allocator peak in GiB over the whole run for all 63 configurations, with the primary memory forecast. Default cells show mean and SD, and sweeps are single runs. The 4B forecast was fitted on 0.6B and 1.7B and covers GRPO and DAPO Sync only, so a dash marks the other 4B cells.}\label{tab:sizeconfigs3}\\
 \toprule
  &  &  & 0.6B & \multicolumn{2}{c}{1.7B} & \multicolumn{2}{c}{4B} \\
 \cmidrule(lr){4-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}

@@ -121,7 +121,7 @@ def main():
     ax_a, ax_b = fig.add_subplot(gs[0]), fig.add_subplot(gs[1])
     panel_a(ax_a, d, values)
     panel_b(ax_b, ms, values)
-    for ax, t in ((ax_a, '(a) Default workload (3 seeds per point)'), (ax_b, '(b) All workloads (42 speedups per size)')):
+    for ax, t in ((ax_a, '(a) Default workload'), (ax_b, '(b) All workloads (42 speedups per size)')):
         ax.text(0, 1.03, t, transform=ax.transAxes, ha='left', va='bottom', fontsize=8.5, color=fs.INK)
 
     # Grouped legend row: the group names say what colour, marker and fill encode, so the grey glyphs of
