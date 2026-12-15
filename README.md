@@ -2,6 +2,8 @@
 
 Course project *Beyond the Reward Curve: Profiling and Predicting the Systems Cost of RL Post-Training* (COMS 6998, Fall 2026). On Qwen3-0.6B/1.7B/4B-Base, we measure and predict the systems cost of RL post-training with GRPO, PPO and DAPO under three rollout schedules: Sync, RollPacker-style tail batching (Tail) and SortedRL (Sorted).
 
+Paper: [arXiv:2612.19411](https://arxiv.org/abs/2612.19411)
+
 > This repository contains our modified verl (`verl/`), the environment setup (`env/`), a minimal launcher, batch runner and evaluation script (`scripts/`), and the data and scripts that rebuild the paper's tables and figures (`paper/`).
 
 ---
