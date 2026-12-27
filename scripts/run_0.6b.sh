@@ -43,6 +43,10 @@
 #         the same as for 0.6B.
 #   8B    not part of this study (untested)
 set -euo pipefail
+# Keep the scheduler-selected NVIDIA mapping on this A100-only Slurm job.
+if [[ -n "${SLURM_JOB_ID:-}" && -n "${CUDA_VISIBLE_DEVICES:-}" ]] && command -v nvidia-smi >/dev/null; then
+  unset ROCR_VISIBLE_DEVICES HIP_VISIBLE_DEVICES
+fi
 RUN=${1:?usage: scripts/run_0.6b.sh RUN_NAME [extra hydra overrides...]}
 shift
 SCRIPT_DIR=$(dirname "$(readlink -f "$0")")

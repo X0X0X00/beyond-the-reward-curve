@@ -542,6 +542,11 @@ class FileLogger:
 
     def log(self, data, step):
         data = {"step": step, "data": data}
+        # Optional Slurm timing for charging calibration, outside the training step.
+        if os.environ.get("SLURM_JOB_ID"):
+            import time
+            data["logged_at_epoch"] = time.time()
+            data["allocation_start_epoch"] = os.environ.get("SLURM_JOB_START_TIME")
         self.fp.write(orjson.dumps(data, option=orjson.OPT_SERIALIZE_NUMPY) + b"\n")
 
     def finish(self):

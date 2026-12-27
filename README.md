@@ -1,10 +1,12 @@
 # Beyond the Reward Curve
 
-Code and data for the paper *Beyond the Reward Curve: Profiling and Predicting the Systems Cost of RL Post-Training*. On Qwen3-0.6B/1.7B/4B-Base, we measure and predict the systems cost of RL post-training with GRPO, PPO and DAPO under three rollout schedules: Sync, RollPacker-style tail batching (Tail) and SortedRL (Sorted).
+Code for our paper **Beyond the Reward Curve: What Transfers from Small RL Pilots?** (Zhenhao Zhang, Shuang Feng, Xinyi Yang; Columbia University).
 
 Paper: [arXiv:2612.19411](https://arxiv.org/abs/2612.19411)
 
-> This repository contains our modified verl (`verl/`), the environment setup (`env/`), a minimal launcher, batch runner and evaluation script (`scripts/`), and the data and scripts that rebuild the paper's tables and figures (`paper/`).
+We ask what a small reinforcement-learning pilot can tell us about the next, larger run. Over 243 GRPO, PPO and DAPO runs on Qwen3-0.6B/1.7B/4B-Base under three rollout schedules (Sync, RollPacker-style tail batching and SortedRL), we measure the systems cost of RL post-training, replay schedule decisions across model sizes, and test the transfer prospectively at 8B on a new machine and with replicated controls at 0.6B.
+
+> This repository contains our modified verl (`verl/`), the environment setup (`env/`), a minimal launcher, batch runner and evaluation script (`scripts/`), the scripts that rebuild the cost tables and figures (`paper/`), and the code of the transfer study (`transfer/`).
 
 ---
 
@@ -41,7 +43,18 @@ scaling-rl/
 │   ├── reward_math_verify.py           # reward: math_verify on the last \boxed{}, +1 / -1
 │   ├── summarize_runs.py               # run outputs -> per-step / per-run tables and the algorithm comparison
 │   └── cost_model.py                   # stage-wise cost model: fit, frozen predictions for a larger size, scoring
-├── paper/                          # data, scripts, figures and tables of the paper (see paper/README.md)
+├── paper/                          # data, scripts, figures and tables of the cost study (see paper/README.md)
+├── transfer/                       # code of the transfer study (see "Transfer study" below)
+│   ├── replay.py                       # replays the 42 cross-size schedule decisions from paper/data
+│   ├── calibrate.py                    # held-out calibration of the cost forecast
+│   ├── tables.py                       # summary tables of the replay and calibration
+│   ├── freeze.py, protocol.json        # the frozen prospective protocol and its checksum
+│   ├── test_transfer.py                # unit tests of the replay
+│   ├── anvil/score.py                  # reads Slurm accounting and verl logs of the prospective runs
+│   ├── analysis/                       # tables of the prospective runs and controls
+│   │   ├── replay/                         # decision replay, pilot windows, simulator and prospective rules
+│   │   └── a19/                            # the two independent analyses of the replicated controls (A/, B/) and their reconciliation
+│   └── figures/                        # figure scripts of the transfer study
 ├── .gitignore
 ├── LICENSE                         # Apache-2.0
 └── README.md
@@ -177,6 +190,18 @@ Each run writes to `outputs/<GRPO|PPO|DAPO>/<run>/`:
 | `eval_math500/` | MATH-500 results (core runs) |
 | `meta/` | hydra overrides of each launch, start / end time, exit code, repo commit |
 | `DONE` / `CAPHIT` | finished / DAPO hit the resampling cap |
+
+## Transfer study
+
+The scripts in `transfer/` need Python 3.10+ (`analysis/replay` and `analysis/a19` also need numpy). The decision replay and the calibration run on the measurements already in `paper/data/`; their outputs go to `transfer/results/` (git-ignored):
+
+```bash
+python3 transfer/replay.py       # the 42 cross-size decisions under each selection rule
+python3 transfer/calibrate.py    # held-out calibration of the forecast
+python3 transfer/tables.py       # summary tables
+```
+
+The other scripts read the outputs of training runs (`metrics.*.jsonl`, `token_accounting.jsonl`, `sched_ledger.jsonl` and the validation generations written by `scripts/run_0.6b.sh`); the docstring at the top of each script describes its inputs. The vLLM replays and sampling probes in `transfer/analysis/replay/` need a GPU; the rest run on CPU.
 
 ## Analysis (cost tables and cost model)
 

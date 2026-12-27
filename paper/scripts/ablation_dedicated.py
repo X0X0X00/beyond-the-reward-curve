@@ -141,7 +141,7 @@ def main():
     def corrected(p, k):
         o = p["that_excl"] - p["ghat_excl"] - p["thatr_excl"]
         return k["gen"] * p["ghat_excl"] + k["train"] * p["thatr_excl"] + k["other"] * o
-    ape_before = [abs(p["t_excl"] / p["that_excl"] - 1) for p in pairs]
+    ape_before = [abs(p["that_excl"] / p["t_excl"] - 1) for p in pairs]
     ape_after = [abs(corrected(p, kap) / p["t_excl"] - 1) for p in pairs]
     ape_loo = []
     for i, p in enumerate(pairs):

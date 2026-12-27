@@ -19,3 +19,10 @@ wandb/
 /results
 # PNG previews written next to each figure PDF by the paper scripts
 paper/figures/*.png
+
+# Local build products for the transfer analysis
+/tmp/pdfs/
+/output/
+
+# Outputs written by the transfer analysis scripts
+/transfer/results/

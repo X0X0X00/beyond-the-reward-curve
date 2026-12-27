@@ -1,0 +1,141 @@
+{
+  "data_sha256": {
+    "q3_scores_1.7b.json": "86efc337ad3c691779a08312d430630bda48d0559c04333af28371fd46dd3215",
+    "q3_scores_4b.json": "e2663813534a64fe788ab61948c0d0286b96f397e97ccb195885a99ea385fda7"
+  },
+  "protocol": {
+    "budget": "Report actual allocated GPU hours for all attempts, startup, validation, failures and pilots. Compare frozen choice vs Sync; report validation cost for alternatives separately. No target measurements used to choose.",
+    "calibration_replay": "Secondary only. Use steps 3-5 of each schedule. For each phase, multiply predictions by the pooled ratio of total measured to total predicted seconds across schedules. Choose minimum calibrated sum, score on 6-10. Compare direct median under identical pilot budget. Charge steps 1-5 on each schedule, including startup, for this policy.",
+    "candidate_order": [
+      "sync",
+      "tail",
+      "sorted"
+    ],
+    "failure": "Missing final validation or unfinished run is a failure, not a cheap successful trial. No equivalence inference.",
+    "note": "len4k chosen after historical replay. Only 8B and the new layouts are prospective.",
+    "primary": "Use the fastest schedule on the nearest historical model, same workload.",
+    "proxy": "Scale source generation and training by dense forward MACs per GPU. Carry residual time unchanged. Hold generated and accepted token counts fixed.",
+    "quality": "Greedy validation on 500 fixed MATH problems, 4096-token limit. At final step require >= Sync minus 0.01 accuracy. Descriptive single seed.",
+    "timing": "Steps 3-10, excluding checkpoint and rollout dump time. Report every step, no outlier exclusion."
+  },
+  "targets": {
+    "1.7b-2gpu": {
+      "choice": "tail",
+      "gpus": 2,
+      "predictions": {
+        "sorted": {
+          "gen_s": 60.113,
+          "other_s": 4.353999999999985,
+          "total_s": 131.652,
+          "train_s": 67.185
+        },
+        "sync": {
+          "gen_s": 47.1015,
+          "other_s": 4.181999999999988,
+          "total_s": 121.112,
+          "train_s": 69.8285
+        },
+        "tail": {
+          "gen_s": 45.37895,
+          "other_s": 4.075099999999992,
+          "total_s": 111.28755,
+          "train_s": 61.8335
+        }
+      },
+      "proxy_choice": "tail",
+      "source": "1.7b",
+      "steps": 100
+    },
+    "4b-2gpu": {
+      "choice": "tail",
+      "gpus": 2,
+      "predictions": {
+        "sorted": {
+          "gen_s": 109.322,
+          "other_s": 6.168999999999983,
+          "total_s": 289.049,
+          "train_s": 173.558
+        },
+        "sync": {
+          "gen_s": 88.6041,
+          "other_s": 6.4138999999999555,
+          "total_s": 281.549,
+          "train_s": 186.531
+        },
+        "tail": {
+          "gen_s": 86.5708,
+          "other_s": 6.265199999999965,
+          "total_s": 258.79599999999994,
+          "train_s": 165.96
+        }
+      },
+      "proxy_choice": "tail",
+      "source": "4b",
+      "steps": 10
+    },
+    "4b-4gpu": {
+      "choice": "tail",
+      "gpus": 4,
+      "predictions": {
+        "sorted": {
+          "gen_s": 54.661,
+          "other_s": 6.168999999999983,
+          "total_s": 147.60899999999998,
+          "train_s": 86.779
+        },
+        "sync": {
+          "gen_s": 44.30205,
+          "other_s": 6.4138999999999555,
+          "total_s": 143.98144999999997,
+          "train_s": 93.2655
+        },
+        "tail": {
+          "gen_s": 43.2854,
+          "other_s": 6.265199999999965,
+          "total_s": 132.53059999999996,
+          "train_s": 82.98
+        }
+      },
+      "proxy_choice": "tail",
+      "source": "4b",
+      "steps": 10
+    },
+    "8b-4gpu": {
+      "choice": "tail",
+      "gpus": 4,
+      "predictions": {
+        "sorted": {
+          "gen_s": 102.84728765784115,
+          "other_s": 6.168999999999983,
+          "total_s": 272.2951295315682,
+          "train_s": 163.2788418737271
+        },
+        "sync": {
+          "gen_s": 83.35642743788188,
+          "other_s": 6.4138999999999555,
+          "total_s": 265.25382951527496,
+          "train_s": 175.4835020773931
+        },
+        "tail": {
+          "gen_s": 81.44355180448066,
+          "other_s": 6.265199999999965,
+          "total_s": 243.83959335234212,
+          "train_s": 156.1308415478615
+        }
+      },
+      "proxy_choice": "tail",
+      "source": "4b",
+      "steps": 50
+    }
+  },
+  "workload": {
+    "actor": "FSDP2 offload, AdamW",
+    "algorithm": "grpo",
+    "max_response": 4096,
+    "prompts": 128,
+    "responses": 8,
+    "seed": 1,
+    "task": "MATH",
+    "vllm_tp": 1
+  }
+}
